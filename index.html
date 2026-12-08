@@ -912,7 +912,7 @@ fx.vent=box(-0.45,-0.15,8.4,8.6,0,0.2,std({color:0xc0c6cc,metalness:0.7,roughnes
 fx.hp=box(-1.4,-0.5,7.8,9.4,-0.2,0.85,std({color:0xe7eaec,roughness:0.4}),scene,false);
 fx.meter=box(-0.35,-0.15,9.0,9.4,-0.1,0.5,std({color:0xffd400,emissive:0x332a00}),scene,false);
 fx.windGroup=new THREE.Group();scene.add(fx.windGroup);
-fx.fireLight=new THREE.PointLight(0xff6a1a,0,34,1.5);scene.add(fx.fireLight);
+fx.fireLight=new THREE.PointLight(0xff7a2a,0,10,2);scene.add(fx.fireLight);
 fx.sensors=new THREE.Group();scene.add(fx.sensors);fx.util=new THREE.Group();scene.add(fx.util);
 let ROOF_S=[],SNOWDZ=0;
 function buildSkins(){fx.skins.forEach(s=>{scene.remove(s);s.geometry.dispose();s.material.dispose()});fx.skins=[];const [x0,x1,y0,y1]=PRJ.house,h=PRJ.top;
@@ -989,7 +989,7 @@ function loadGLB(){if(GLB.state!=='idle'||!renderer)return;GLB.state='loading';s
    const ground=/^(Lawn|Road|Sidewalk|Curb|Driveway)/.test(top.name);
    top.traverse(o=>{if(!o.isMesh)return;o.castShadow=!ground;o.receiveShadow=true;
     if(hit&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.userData.xop=hit[1];GLB.shell.push({m:o.material,op:o.material.opacity,tr:o.material.transparent})}
-    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.clippingPlanes=[GLB.clip];m.clipShadows=true;if(/Asphalt|Paving|DeckIpe|RoofMembrane|PoolCoping|leafy_grass/i.test(m.name)&&!GLB.wet.includes(m))GLB.wet.push(m)})})});
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.clippingPlanes=[GLB.clip];m.clipShadows=true;if(m.emissiveIntensity>1.2)m.emissiveIntensity=1.2;if(/Asphalt|Paving|DeckIpe|RoofMembrane|PoolCoping|leafy_grass/i.test(m.name)&&!GLB.wet.includes(m))GLB.wet.push(m)})})});
   scene.add(root);GLB.root=root;GLB.state='ready';WET_ON=null;setLoad('',1);applyLook()},
   e=>{if(e.total)setLoad('Loading the photoreal Blender model',e.loaded/e.total)},
   err=>{console.warn('GLB load failed',err&&err.message);GLB.state='failed';setLoad('',1)})}
@@ -1124,7 +1124,9 @@ function stepFire(dt,now){const F=FIRE;if(!F)return;const t=now/1000,k=Math.roun
   for(let i=0;i<U.n;i++){if(U.life[i]<=0){C[i*4+3]=0;continue}U.life[i]-=dt;const o=info[U.aux[i*4]],s=U.aux[i*4+2];U.vel[i*3+1]-=1.4*dt;U.vel[i*3]*=1-0.6*dt;U.vel[i*3+2]*=1-0.6*dt;
    A[i*3]+=(U.vel[i*3]+0.4*Math.sin(t*3+s*30))*dt;A[i*3+1]+=U.vel[i*3+1]*dt;A[i*3+2]+=(U.vel[i*3+2]+0.4*Math.cos(t*2.6+s*20))*dt;if(o&&A[i*3+1]>o.ceil){A[i*3+1]=o.ceil;U.vel[i*3+1]=-Math.abs(U.vel[i*3+1])*0.3}if(o&&A[i*3+1]<o.y0+0.02)U.life[i]=0;
    C[i*4]=1;C[i*4+1]=0.55;C[i*4+2]=0.15;C[i*4+3]=(U.life[i]/U.max[i])*(0.6+0.4*Math.sin(t*25+s*40));Z[i]=0.05}flagPS(em)}
- fx.fireLight.intensity=Math.min(90,qmax/9)*(0.82+0.18*Math.sin(t*6.283*(src?src.fp:1))+0.08*Math.random());if(src)fx.fireLight.position.set(src.cx,src.y0+src.L*0.5,src.cz)}
+ // fire glow: physical falloff, scaled to the fire's size, kept inside its room and away from the walls so it can't blow out a nearby surface
+ fx.fireLight.intensity=Math.min(26,1.1*Math.sqrt(qmax))*(0.85+0.15*Math.sin(t*6.283*(src?src.fp:1))+0.05*Math.random());
+ if(src){fx.fireLight.distance=Math.max(4,2*Math.max(src.hw,src.hd)+2);fx.fireLight.position.set(clamp(src.cx,src.cx-Math.max(0,src.hw-0.8),src.cx+Math.max(0,src.hw-0.8)),src.y0+Math.min(src.L*0.5,src.H*0.45),src.cz)}}
 const _q=new THREE.Quaternion(),_e=new THREE.Euler();
 function sway(t,wx,wz,U){const nx=U>0.05?wx/U:0,nz=U>0.05?wz/U:0,gust=1+0.3*Math.sin(t*0.7)+0.2*Math.sin(t*1.9+1)+0.12*Math.sin(t*4.3+2);
  const ang=h=>Math.min(0.28,0.0009*U*U*gust*(8/h))+0.01*(0.4+U/8)*Math.sin(t*Math.PI*2*(1.6/Math.sqrt(h))+h);
