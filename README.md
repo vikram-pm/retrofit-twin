@@ -4,7 +4,7 @@
 
 A browser-based digital twin of a Toronto home. It stress-tests the house against rain, wind, snow, summer sun and a fire in any room, maps its electrical, water and gas lines against Canadian codes, and ranks the fixes that make it safer. Every suggestion is tested in the twin before it is shown.
 
-![Photoreal twin during a kitchen fire](media/photoreal-fire.jpg)
+![The twin: full-screen 3D with floating scenario, results and AI assistant panels](media/twin-layout.jpg)
 
 ## What it does
 
