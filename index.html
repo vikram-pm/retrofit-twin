@@ -87,6 +87,38 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .mrow{grid-template-columns:44px minmax(0,1fr) 36px}.m3{width:44px;height:44px;border-radius:8px;background:#1f2a12;color:#b8ec7a;display:grid;place-items:center}.mrow b small{color:var(--mute);font-weight:400;margin-left:6px}
 .mopts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 4px 4px}.mopts label{display:grid;gap:4px;font-size:12px;color:var(--mute)}.mopts select{min-height:36px;padding:6px 8px;font-size:13px}
 @media(max-width:560px){.mopts{grid-template-columns:1fr}}
+/* lighting control */
+.tod{display:flex;padding:3px;gap:2px}
+.tod button{background:transparent;border:0;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;color:var(--mute);min-height:30px;display:flex;align-items:center;gap:5px}
+.tod button[aria-pressed=true]{background:#e8ecef;color:#0b0c0d;font-weight:600}
+.tod svg{width:14px;height:14px}
+/* AI assistant panel */
+.advisor{display:flex;flex-direction:column}
+.adv-h{flex-wrap:wrap}
+.atabs{display:flex;gap:2px;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.atabs button{background:transparent;border:0;border-radius:7px;padding:6px 10px;font-size:13px;color:var(--mute);cursor:pointer;min-height:32px;white-space:nowrap}
+.atabs button[aria-selected=true]{background:#1f2a12;color:#c7f08a;font-weight:600}
+#pane-chat{display:flex;flex-direction:column;flex:1;min-height:420px;margin-top:12px}
+#pane-chat[hidden],#pane-sg[hidden]{display:none}
+.chat-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 2px 8px;min-height:200px}
+.hello{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;color:#b9c1c8}.hello b{color:var(--ink);font-size:15px}.hello p{margin:6px 0 0}
+.msg{max-width:92%;font-size:14px;line-height:1.45}.msg p{margin:0;padding:9px 12px;border-radius:14px;white-space:pre-wrap}
+.msg.user{align-self:flex-end}.msg.user p{background:#1f2a12;color:#e6f6cf;border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start}.msg.assistant p{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.acts{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}.acts span{font-size:11.5px;color:#8fc4f2;border:1px solid #23415f;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dots{display:inline-flex;gap:4px}.dots b{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}.dots b:nth-child(2){animation-delay:.2s}.dots b:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+#chat-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+#chat-chips button{background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:#c9d0d6;min-height:32px;text-align:left}
+#chat-chips button:hover{border-color:var(--lime);color:var(--ink)}
+.chat-in{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:5px}
+.chat-in:focus-within{border-color:var(--lime)}
+.chat-in input{flex:1;background:transparent;border:0;outline:0;font-size:15px;padding:8px 6px;min-width:0}
+.chat-in button{width:40px;height:40px;border-radius:10px;border:0;display:grid;place-items:center;cursor:pointer;background:transparent;color:#cfd6dc;flex:none}
+.chat-in button[hidden]{display:none}
+#chat-send{background:var(--lime);color:#0b0d06}#chat-send:disabled{opacity:.5}
+#mic.on{background:#5a1f22;color:#ffb0b2;animation:pulse 1.2s infinite}
+.speak{font-size:13px;min-height:34px;margin-top:6px;color:var(--mute)}
 
 </style>
 </head>
@@ -248,6 +280,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:28px}
     <div class="lbox t"></div><div class="lbox b"></div><div id="cine-fade"></div><div id="cine-cap"></div>
     <div class="vtool">
       <div class="seg2 glass" role="group" aria-label="Render mode"><button id="m-real" aria-pressed="true">Realistic</button><button id="m-xray" aria-pressed="false">X-ray</button><button id="m-both" aria-pressed="false">Both</button></div>
+      <div class="tod glass" role="group" aria-label="Lighting"><button data-tod="auto" aria-pressed="true" title="Each scenario's own time of day">Auto</button><button data-tod="day" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Day</button><button data-tod="dusk" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0"/><path d="M12 6v3"/></svg>Dusk</button><button data-tod="night" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Night</button></div>
       <div class="ibar glass" role="toolbar" aria-label="Camera tools">
         <button data-cam="orbit" title="Orbit" aria-label="Orbit"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
         <button data-cam="front" title="Street view" aria-label="Street view"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
@@ -334,12 +367,21 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
  .top h1{font-size:20px}
 }
 </style>
-<aside class="advisor" id="advisor" aria-label="AI suggestions">
-  <div class="adv-h"><div class="spark"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor" stroke="none"/></svg></div><h2>AI suggestions</h2></div>
-  <div class="adv-sub" id="adv-sub">Each fix is tested by re-running this scenario in the twin, then ranked by the safety it adds.</div>
-  <div class="scorebox"><svg class="ring" id="ring" viewBox="0 0 100 100" role="img" aria-label="Scenario safety score"></svg><div id="sb"></div></div>
-  <div class="sg-list" id="sg"></div>
-  <div class="checks"><h3>Code and safety checks <span class="cnt" id="cnt"></span></h3><div id="ck"></div></div>
+<aside class="advisor" id="advisor" aria-label="AI assistant">
+  <div class="adv-h"><div class="spark"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor" stroke="none"/></svg></div><h2>AI assistant</h2>
+   <div class="atabs" role="tablist"><button role="tab" id="at-sg" aria-selected="true">Suggestions</button><button role="tab" id="at-chat" aria-selected="false">Ask the twin</button></div></div>
+  <div id="pane-sg">
+   <div class="adv-sub" id="adv-sub">Each fix is tested by re-running this scenario in the twin, then ranked by the safety it adds.</div>
+   <div class="scorebox"><svg class="ring" id="ring" viewBox="0 0 100 100" role="img" aria-label="Scenario safety score"></svg><div id="sb"></div></div>
+   <div class="sg-list" id="sg"></div>
+   <div class="checks"><h3>Code and safety checks <span class="cnt" id="cnt"></span></h3><div id="ck"></div></div>
+  </div>
+  <div id="pane-chat" hidden>
+   <div class="chat-log" id="chat-log" aria-live="polite"></div>
+   <div id="chat-chips"><button>Start a kitchen fire at night</button><button>Is the basement safe in a 100 mm storm?</button><button>What should I fix first?</button><button>Show me the bedrooms</button></div>
+   <form class="chat-in" id="chat-form"><button type="button" id="mic" aria-label="Speak" aria-pressed="false" title="Speak"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="chat-text" placeholder="Ask or tell the twin…" autocomplete="off" aria-label="Message the AI assistant"><button id="chat-send" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+   <label class="tg speak"><input type="checkbox" id="speak"> Read replies aloud</label>
+  </div>
 </aside>
 </div>
 
@@ -402,7 +444,7 @@ const TOUT=[-6,-5,0,7,14,19,22,21,17,10,4,-2]; // approx. Toronto monthly mean, 
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 /* ================= state ================= */
-const S={tab:'fire',view:'orbit',floor:'all',room:'kitchen',render:true,xray:true,glb:true,cine:!matchMedia('(max-width:760px)').matches,sensors:true,pipes:false,era:'2026',planLv:0,speed:4,play:true,
+const S={tab:'fire',view:'orbit',floor:'all',room:'kitchen',render:true,xray:true,glb:true,tod:'auto',cine:!matchMedia('(max-width:760px)').matches,sensors:true,pipes:false,era:'2026',planLv:0,speed:4,play:true,
  rain:{mm:60,sump:true,bwv:false,ds:true},wind:{kmh:90,dir:225,q:0.44},snow:{cm:45,rho:250,design:1.4,vent:60,hpBase:35},
  sun:{month:7,hour:15,triple:false,insul:false},fire:{room:'kitchen',t:120,doors:false,spr:false},
  util:{elec:true,water:true,gas:true,heat:'gas',allElec:false,ev:true}};
@@ -992,7 +1034,7 @@ const MODEL={root:null,shell:[],clip:new THREE.Plane(new THREE.Vector3(0,-1,0),1
 function setModel(p){if(MODEL.root){scene.remove(MODEL.root);MODEL.root=null}MODEL.shell=[];if(!p.model)return;const root=p.model.root;root.position.set(-p.shift[0]-CX,-p.model.floor0,p.shift[1]+CY);scene.add(root);MODEL.root=root;
  root.updateMatrixWorld(true);const b=new THREE.Box3();root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;b.setFromObject(o);const h=b.max.y-b.min.y,a=(b.max.x-b.min.x)*(b.max.z-b.min.z),shell=h>1.6||(h<0.6&&a>8);
   const ms=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const c=m.clone();c.side=THREE.DoubleSide;c.clippingPlanes=[MODEL.clip];c.clipShadows=true;if(shell)MODEL.shell.push({m:c,op:c.opacity,tr:c.transparent});return c});o.material=Array.isArray(o.material)?ms:ms[0]})}
-const GLB={root:null,state:'idle',shell:[],trees:[],wet:[],clip:new THREE.Plane(new THREE.Vector3(0,-1,0),1e4)};
+const GLB={root:null,state:'idle',shell:[],trees:[],wet:[],glass:[],lamps:[],clip:new THREE.Plane(new THREE.Vector3(0,-1,0),1e4)};
 const glbOn=()=>!!(GLB.root&&S.glb&&S.render&&PRJ.sample);
 function setLoad(msg,p){const el=$('load');if(!el)return;el.hidden=!msg;$('load-t').textContent=msg||'';$('load-b').style.width=Math.round(clamp(p||0,0,1)*100)+'%'}
 function loadGLB(){if(GLB.state!=='idle'||!renderer)return;GLB.state='loading';setLoad('Loading the photoreal Blender model',0.02);
@@ -1002,8 +1044,8 @@ function loadGLB(){if(GLB.state!=='idle'||!renderer)return;GLB.state='loading';s
    const ground=/^(Lawn|Road|Sidewalk|Curb|Driveway)/.test(top.name);
    top.traverse(o=>{if(!o.isMesh)return;o.castShadow=!ground;o.receiveShadow=true;
     if(hit&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.userData.xop=hit[1];GLB.shell.push({m:o.material,op:o.material.opacity,tr:o.material.transparent})}
-    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.clippingPlanes=[GLB.clip];m.clipShadows=true;if(m.emissiveIntensity>1.2)m.emissiveIntensity=1.2;if(/Asphalt|Paving|DeckIpe|RoofMembrane|PoolCoping|leafy_grass/i.test(m.name)&&!GLB.wet.includes(m))GLB.wet.push(m)})})});
-  scene.add(root);GLB.root=root;GLB.state='ready';WET_ON=null;setLoad('',1);applyLook()},
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.clippingPlanes=[GLB.clip];m.clipShadows=true;if(m.emissiveIntensity>1.2)m.emissiveIntensity=1.2;if(/Downlight|LEDStrip|lamp|globe/i.test(m.name)&&!GLB.lamps.some(x=>x.m===m))GLB.lamps.push({m,base:m.emissiveIntensity||1});if(/WindowGlass/.test(top.name)&&m.emissive&&!GLB.glass.includes(m))GLB.glass.push(m);if(/Asphalt|Paving|DeckIpe|RoofMembrane|PoolCoping|leafy_grass/i.test(m.name)&&!GLB.wet.includes(m))GLB.wet.push(m)})})});
+  scene.add(root);GLB.root=root;GLB.state='ready';WET_ON=null;NIGHT_LV=-1;setLoad('',1);applyLook()},
   e=>{if(e.total)setLoad('Loading the photoreal Blender model',e.loaded/e.total)},
   err=>{console.warn('GLB load failed',err&&err.message);GLB.state='failed';setLoad('',1)})}
 
@@ -1011,7 +1053,18 @@ function loadGLB(){if(GLB.state!=='idle'||!renderer)return;GLB.state='loading';s
 const LOOK={rain:{el:28,az:200,turb:16,ray:3.5,exp:0.5,sun:0.45,fog:0x6d7680,fd:[30,140],hdr:'day',tint:0x7d848c,hexp:0.42},snow:{el:22,az:170,turb:12,ray:2.5,exp:0.72,sun:0.9,fog:0xc9d3dc,fd:[40,170],hdr:'day',tint:0xdfe5ea,hexp:0.6},
  wind:{el:38,az:220,turb:6,ray:1.4,exp:0.6,sun:2.2,hdr:'day',fog:0xbccad8,fd:[120,420],hexp:0.55},fire:{el:1.5,az:255,turb:8,ray:3,exp:0.45,sun:0.7,hdr:'dusk',fog:0x5e4c4a,fd:[90,380],hexp:0.42},util:{el:48,az:200,turb:4,ray:1.2,exp:0.55,sun:2.1,hdr:'day',fog:0xbccad8,fd:[120,420],hexp:0.55},sun:null};
 // photographic skies (Poly Haven HDRIs, packed as RGBE PNG): a dome for the background, and the same dome lights and reflects the scene
-const ONPAGES=/github\.io$|^localhost$|^127\.|^$/.test(location.hostname),HDR_URL=ONPAGES?{day:'sky_day.png',dusk:'sky_dusk.png'}:{day:'/_blob/f86b0fea75e96e19b18c004c35cafc29',dusk:'/_blob/794ab9af902695e272c21ac0814a3421'},HDR={};
+const ONPAGES=/github\.io$|^localhost$|^127\.|^$/.test(location.hostname),HDR_URL=ONPAGES?{day:'sky_day.png',dusk:'sky_dusk.png',night:'sky_night.png'}:{day:'/_blob/f86b0fea75e96e19b18c004c35cafc29',dusk:'/_blob/794ab9af902695e272c21ac0814a3421',night:'/_blob/229d466a308a8b9e0025315b5507ae1d'},HDR={};
+// lighting override: auto keeps each scenario's own time of day
+const TOD={day:{el:42,az:205,hdr:'day',sun:2.3,hexp:0.55,fog:0xbccad8,fd:[120,420]},dusk:{el:2,az:255,hdr:'dusk',sun:0.7,hexp:0.42,fog:0x5e4c4a,fd:[90,380]},night:{el:32,az:150,hdr:'night',sun:0.28,moon:1,hexp:1.05,fog:0x161c26,fd:[60,320]}};
+function effLook(t){const L=LOOK[t];if(t==='sun'||S.tod==='auto')return L;const T=TOD[S.tod],o={...L,...T,tint:undefined};
+ if(t==='rain'){o.tint=S.tod==='night'?0x6a7078:0x7d848c;o.hexp=T.hexp*0.8;o.sun=T.sun*0.3;o.fog=S.tod==='night'?0x141a22:0x6d7680;o.fd=[30,140]}else if(t==='snow')o.tint=0xdfe5ea;return o}
+// night: warm room lights, glowing windows and fittings, street lamps
+const NIGHT=new THREE.Group();scene.add(NIGHT);let NIGHT_LV=-1;
+function buildNightLights(){NIGHT.clear();for(const lv of PRJ.levels){const rs=ROOMS.filter(r=>r.lv===lv&&r.type!=='garage');if(!rs.length)continue;const b=bbox(rs),z=Math.min(...rs.map(r=>r.z[1]))-0.45,n=b[1]-b[0]>10?2:1;
+ for(let i=0;i<n;i++){const l=new THREE.PointLight(0xffc98a,0,15,2);l.position.copy(P(b[0]+(b[1]-b[0])*(i+0.5)/n,(b[2]+b[3])/2,z));NIGHT.add(l)}}NIGHT_LV=-1}
+function setNight(k){if(k===NIGHT_LV)return;NIGHT_LV=k;NIGHT.children.forEach(l=>l.intensity=26*k);
+ for(const m of [RM.glass,...GLB.glass]){m.emissive.setHex(0xffb066);m.emissiveIntensity=0.45*k;m.needsUpdate=true}
+ for(const g of GLB.lamps)g.m.emissiveIntensity=g.base*(0.4+2.6*k)}
 const DOME=new THREE.Mesh(new THREE.SphereGeometry(1400,64,32),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false}));DOME.renderOrder=-1;DOME.visible=false;scene.add(DOME);
 const domeScene=new THREE.Scene(),DOME2=new THREE.Mesh(DOME.geometry,new THREE.MeshBasicMaterial({side:THREE.BackSide}));domeScene.add(DOME2);
 async function loadHDR(k){try{const im=new Image();im.src=HDR_URL[k];await im.decode();const W=im.naturalWidth/2,H=im.naturalHeight,c=document.createElement('canvas');c.width=W*2;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
@@ -1074,11 +1127,12 @@ function sceneState(){if(!renderer)return;const t=S.tab;Object.values(L3).forEac
  fx.windGroup.visible=t==='wind';fx.skins.forEach(s=>s.visible=t==='wind');fx.flames.visible=fx.smoke.visible=fx.embers.visible=fx.fireLight.visible=fireOn;
  fx.vent.visible=gasFurnace();fx.hp.visible=!gasFurnace();fx.meter.visible=!S.util.allElec;fx.util.visible=t==='util'||S.pipes;if(fx.util.visible)buildUtil();
  setWet(rainOn&&S.render);fx.fireLight.castShadow=fireOn&&S.render;
- let el,az,L=LOOK[t];if(t==='sun'){const sp=SUN_CACHE.p;el=sp.el*180/Math.PI;az=sp.az*180/Math.PI;L={turb:5,ray:1.4,exp:el>0?0.55:0.3,sun:el>0?2.6*Math.sin(Math.max(0.05,sp.el))+0.3:0.02}}else{el=L.el;az=L.az}
- const dir=setSky(el,az,L.turb,L.ray,L);sun.position.copy(dir.clone().multiplyScalar(80));sun.target.position.set(0,0,0);sun.intensity=L.sun;sun.color.set(el<8?0xffb27a:0xfff1dc);
- renderer.toneMappingExposure=S.render?((L.hdr&&HDR[L.hdr]&&L.hexp)||L.exp):(t==='fire'?0.9:1.05);hemi.intensity=S.render?(t==='fire'||el<2?0.18:0.45):0.55;
+ let el,az,L=effLook(t);if(t==='sun'){const sp=SUN_CACHE.p;el=sp.el*180/Math.PI;az=sp.az*180/Math.PI;L={turb:5,ray:1.4,exp:el>0?0.55:0.3,sun:el>0?2.6*Math.sin(Math.max(0.05,sp.el))+0.3:0.02}}else{el=L.el;az=L.az}
+ const dir=setSky(el,az,L.turb,L.ray,L);sun.position.copy(dir.clone().multiplyScalar(80));sun.target.position.set(0,0,0);sun.intensity=L.sun;sun.color.set(L.moon?0x9db4ff:el<8?0xffb27a:0xfff1dc);
+ const dark=S.render?(L.hdr==='night'||(t==='sun'&&el<0)?1:L.hdr==='dusk'||el<4?0.45:0):0;setNight(dark);
+ renderer.toneMappingExposure=S.render?((L.hdr&&HDR[L.hdr]&&L.hexp)||L.exp):(t==='fire'?0.9:1.05);hemi.intensity=S.render?(L.moon?0.1:t==='fire'||el<2?0.18:0.45):0.55;
  if(S.render&&L.fog){scene.fog.color.setHex(L.fog);scene.fog.near=L.fd[0];scene.fog.far=L.fd[1]}else if(S.render){scene.fog.color.setHex(0xbfc9d3);scene.fog.near=90;scene.fog.far=320}
- ENV.traverse(o=>{if(o.isPointLight&&o.userData.street)o.intensity=S.render&&(t==='fire'||el<4)?6:0});
+ ENV.traverse(o=>{if(o.isPointLight&&o.userData.street)o.intensity=dark>0.2?9*Math.max(0.6,dark):0});
  // room overlays; the smoke box is the hot upper layer of a two-zone model, so it grows down from the ceiling
  ROOMS.forEach(r=>{const o2=RT[r.id];if(!o2)return;const {tile,vol,H}=o2;let c=null,o=0,sm=0;
   if(fireOn&&FIRE){const k=Math.round(S.fire.t),i=FIRE.ix[r.id],T=FIRE.T[k][i];sm=FIRE.SM[k][i];if(T>40){c=rampColor('fire',T/900);o=0.8}}
@@ -1213,7 +1267,7 @@ function loadProject(p){PRJ=p;ROOMS=p.rooms;LINKS=p.links;WIN=p.win;SINKS=p.sink
   fx.snowRoofs.forEach(m=>m.parent&&m.parent.remove(m));fx.snowRoofs=p.roofs.map(r=>{const m=new THREE.Mesh(UNIT,snowRoofMat);m.userData.r=r;m.castShadow=true;m.receiveShadow=true;groups.roof.add(m);return m});
   if(fx.snowGround){scene.remove(fx.snowGround);fx.snowGround.geometry.dispose()}
   {const [x0,x1,y0,y1]=p.fp,g=new THREE.ExtrudeGeometry(holeShape(140,x0-CX-0.15,x1-CX+0.15,y0-CY-0.15,y1-CY+0.15),{depth:1,bevelEnabled:false,curveSegments:48});g.rotateX(-Math.PI/2);fx.snowGround=new THREE.Mesh(g,snowMat);fx.snowGround.receiveShadow=true;scene.add(fx.snowGround)}
-  buildSkins();windKey='';utilKey='';WET_ON=null}
+  buildSkins();buildNightLights();windKey='';utilKey='';WET_ON=null}
  S.fire.room=p.fireRoom;S.room=p.fireRoom;S.fire.t=0;S.floor='all';S.planLv=p.levels.includes(0)?0:p.levels[0];FIRE=null;SG_KEY='';for(const k in UNDO)delete UNDO[k];
  $('in-room').innerHTML=ROOMS.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('');$('in-room').value=S.room;
  const fo=[['all','All floors']];if(p.levels.includes(-1)&&p.levels.length>1)fo.push(['-1','Basement only']);if(p.levels.includes(0)&&p.levels.includes(1))fo.push(['0','Cut above main floor']);if(p.levels.includes(1))fo.push(['1','Upper floor, no roof']);
@@ -1568,7 +1622,100 @@ $('btn-run').onclick=runAllTests;$('btn-up').onclick=openUpload;$('btn-pdf').onc
 $('in-glb').onchange=e=>{S.glb=e.target.checked;if(S.glb)loadGLB();applyLook()};$('in-cine').onchange=e=>{S.cine=e.target.checked;applyLook()};
 $('cine').onclick=()=>toggleCine(!CINE.on);if(renderer)renderer.domElement.addEventListener('pointerdown',()=>{if(CINE.on)toggleCine(false)});
 
-resize();renderInputs();loadProject(SAMPLE);requestAnimationFrame(frame);if(renderer){if(S.glb)loadGLB();loadHDR('day');loadHDR('dusk')}
+/* ---- lighting control ---- */
+function setTod(k){S.tod=k;document.querySelectorAll('[data-tod]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tod===k));if(k!=='auto'&&!S.render){S.render=true;syncTools()}applyLook()}
+document.querySelectorAll('[data-tod]').forEach(b=>b.onclick=()=>setTod(b.dataset.tod));
+
+/* ---- AI assistant: the chat sees and drives the twin through tools ---- */
+const SCN={rain:'rain',wind:'wind',snow:'snow',sun:'sun',fire:'fire',utilities:'util',util:'util'};
+const CHAT={log:[],busy:false,speak:false,acts:null,rec:null};
+const findRoom=q=>{if(!q)return null;q=String(q).toLowerCase().trim();return R[q]||ROOMS.find(r=>r.n.toLowerCase()===q)||ROOMS.find(r=>r.n.toLowerCase().includes(q)||q.includes(r.n.toLowerCase()))||null};
+const act=t=>{if(CHAT.acts)CHAT.acts.push(t)};
+function scoresNow(){FIRE=null;fireSim();const all=findings();return {whole_home:homeScore(all),by_scenario:Object.fromEntries(TABS.map(([k,l])=>[l,score(all.filter(f=>f.tab===k))])),fails:all.filter(f=>f.s==='bad').map(f=>`${TABNAME[f.tab]}: ${f.t}`)}}
+function stateNow(){return {building:PRJ.name,source:PRJ.src,floors:PRJ.levels.map(l=>LVNAME[l]),rooms:ROOMS.length,scenario:TABNAME[S.tab],lighting:S.tod,view:S.view,floors_shown:S.floor,render:S.render?(S.xray?'both':'realistic'):'xray',
+ conditions:{rain_mm_per_h:S.rain.mm,sump_pump:S.rain.sump,backwater_valve:S.rain.bwv,downspouts_extended:S.rain.ds,wind_kmh:S.wind.kmh,wind_from:dirName(S.wind.dir),snow_cm:S.snow.cm,month:MONTHS[S.sun.month-1],hour:fmtH(S.sun.hour),fire_room:R[S.fire.room].n,fire_time:fmtT(S.fire.t),doors_closed:S.fire.doors,sprinklers:S.fire.spr,heating:S.util.heat==='gas'?'gas furnace':'heat pump',all_electric:S.util.allElec,alarm_rules:S.era},
+ ...scoresNow()}}
+const B=(d)=>({type:'boolean',description:d}),Nn=(d,min,max)=>({type:'number',description:d,minimum:min,maximum:max});
+const TOOLS=[
+ {name:'get_twin_state',description:'Read the twin: building, current scenario, every hazard input, camera, lighting, and safety scores for all six scenarios with the failing checks.',inputSchema:{type:'object',properties:{}},execute:()=>stateNow()},
+ {name:'list_rooms',description:'Every room in the building: id, name, floor, type, floor area in m², and the alarms fitted in it.',inputSchema:{type:'object',properties:{}},
+  execute:()=>{const al=alarms();return ROOMS.map(r=>({id:r.id,name:r.n,floor:LVNAME[r.lv],type:r.type,area_m2:Math.round(r.area*10)/10,smoke_alarm:al.smoke.includes(r.id),co_alarm:al.co.includes(r.id)}))}},
+ {name:'get_checks',description:'Code and safety checks (pass, check or fail, with the reason and code reference) for one scenario or all of them.',inputSchema:{type:'object',properties:{scenario:{type:'string',enum:['rain','wind','snow','sun','fire','utilities','all']}}},
+  execute:({scenario}={})=>{FIRE=null;fireSim();const k=SCN[scenario];return findings().filter(f=>!k||f.tab===k).map(f=>({scenario:TABNAME[f.tab],result:f.s==='bad'?'fail':f.s==='warn'?'check':'pass',check:f.t,detail:f.p,reference:f.ref}))}},
+ {name:'get_suggestions',description:'Fixes for a scenario, each already tested by re-running it in the twin, with the points it adds and the before and after values.',inputSchema:{type:'object',properties:{scenario:{type:'string',enum:['rain','wind','snow','sun','fire','utilities']}}},
+  execute:({scenario}={})=>{const k=SCN[scenario];if(k&&k!==S.tab){setTab(k);act('Scenario: '+TABNAME[k])}const g=suggestions();return {scenario:TABNAME[S.tab],score:g.base.tab,with_all_fixes:g.proj?g.proj.tab:g.base.tab,fixes:g.items.map(x=>({id:x.id,fix:x.t,why:x.why,adds_points:x.gain,before:x.before.txt,after:x.after.txt,measure:x.before.lab,cost:x.cost,incentive:x.inc||null})),applied:g.applied.map(c=>c.id)}}},
+ {name:'apply_fix',description:'Apply a suggested fix in the twin by its id (from get_suggestions), or undo one that was applied.',inputSchema:{type:'object',properties:{id:{type:'string'},undo:B('true to undo')},required:['id']},
+  execute:({id,undo})=>{const c=CAT.find(x=>x.id===id);if(!c)throw new Error('Unknown fix id '+id);if(undo)undoSuggestion(id);else applySuggestion(id);act((undo?'Undid: ':'Applied: ')+c.t);return {done:true,scores:scoresNow()}}},
+ {name:'set_scenario',description:'Switch the twin to a hazard scenario.',inputSchema:{type:'object',properties:{scenario:{type:'string',enum:['rain','wind','snow','sun','fire','utilities']}},required:['scenario']},
+  execute:({scenario})=>{const k=SCN[scenario];if(!k)throw new Error('Unknown scenario');setTab(k);act('Scenario: '+TABNAME[k]);return {scenario:TABNAME[k]}}},
+ {name:'set_conditions',description:'Change hazard inputs and protections. Pass only what should change; the twin re-runs immediately.',inputSchema:{type:'object',properties:{
+   rain_mm_per_h:Nn('Rainfall intensity',0,160),wind_kmh:Nn('Wind speed',0,160),wind_from_deg:Nn('Wind direction it blows from, degrees clockwise from north',0,359),snow_cm:Nn('Snow depth',0,160),snow_type:{type:'string',enum:['powder','settled','wet']},
+   month:Nn('Month 1-12',1,12),hour:Nn('Hour of day 5-21',5,21),fire_room:{type:'string',description:'Room id or name where the fire starts'},doors_closed:B('Interior doors closed'),sprinklers:B('Residential sprinklers fitted'),
+   sump_pump:B('Sump pump with battery backup'),backwater_valve:B('Backwater valve fitted'),downspouts_extended:B('Downspouts discharge 2 m away'),triple_glazing:B('Triple-pane low-gain glass'),insulation_upgraded:B('Upgraded insulation'),
+   heating:{type:'string',enum:['gas','heat_pump']},all_electric:B('All-electric home'),ev_charger:B('EV charger circuit'),alarm_rules:{type:'string',enum:['pre2014','2014','2026']}}},
+  execute:(a={})=>{const ch=[],num=(v,lo,hi)=>clamp(Math.round(+v),lo,hi);
+   if(a.rain_mm_per_h!=null){S.rain.mm=num(a.rain_mm_per_h,0,160);ch.push(S.rain.mm+' mm/h rain')}if(a.wind_kmh!=null){S.wind.kmh=num(a.wind_kmh,0,160);ch.push(S.wind.kmh+' km/h wind')}
+   if(a.wind_from_deg!=null){S.wind.dir=Math.round(num(a.wind_from_deg,0,359)/15)*15%360;ch.push('wind from '+dirName(S.wind.dir))}if(a.snow_cm!=null){S.snow.cm=num(a.snow_cm,0,160);ch.push(S.snow.cm+' cm snow')}
+   if(a.snow_type)S.snow.rho={powder:100,settled:250,wet:400}[a.snow_type]||S.snow.rho;if(a.month!=null)S.sun.month=num(a.month,1,12);if(a.hour!=null)S.sun.hour=clamp(+a.hour,5,21);
+   if(a.fire_room){const r=findRoom(a.fire_room);if(!r)throw new Error('No room called '+a.fire_room);S.fire.room=r.id;S.room=r.id;S.fire.t=0;S.play=true;$('in-room').value=r.id;ch.push('fire in '+r.n)}
+   const bo=(k,o,f,l)=>{if(a[k]!=null){o[f]=!!a[k];ch.push(l+(a[k]?' on':' off'))}};bo('doors_closed',S.fire,'doors','doors closed');bo('sprinklers',S.fire,'spr','sprinklers');bo('sump_pump',S.rain,'sump','sump pump');bo('backwater_valve',S.rain,'bwv','backwater valve');
+   bo('downspouts_extended',S.rain,'ds','downspouts');bo('triple_glazing',S.sun,'triple','triple glazing');bo('insulation_upgraded',S.sun,'insul','insulation');bo('all_electric',S.util,'allElec','all-electric');bo('ev_charger',S.util,'ev','EV charger');
+   if(a.heating){S.util.heat=a.heating==='heat_pump'?'hp':'gas';ch.push(a.heating.replace('_',' '))}if(a.alarm_rules){S.era=a.alarm_rules;ch.push('alarm rules '+a.alarm_rules)}
+   FIRE=null;SG_KEY='';syncRail();update();if(ch.length)act('Set '+ch.join(', '));return {changed:ch,scores:scoresNow()}}},
+ {name:'fire_timeline',description:'Control the fire simulation clock (0 to 600 s): ignite and play from zero, play, pause, or jump to a time.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['ignite','play','pause','seek']},seconds:Nn('Time for seek',0,600)},required:['action']},
+  execute:({action,seconds})=>{if(S.tab!=='fire')setTab('fire');if(action==='ignite'){S.fire.t=0;S.play=true}if(action==='play')S.play=true;if(action==='pause')S.play=false;if(action==='seek'){S.fire.t=clamp(+seconds||0,0,600);S.play=false}update();syncTools();
+   act(action==='seek'?'Fire at '+fmtT(S.fire.t):'Fire: '+action);const k=Math.round(S.fire.t),i=FIRE.ix[S.fire.room];return {time:fmtT(S.fire.t),origin_temp_c:Math.round(FIRE.T[k][i]),first_alarm_s:FIRE.first,flashover_s:FIRE.flashAt[i]}}},
+ {name:'set_view',description:'Move the 3D camera and choose which floors are shown. view "room" focuses one room.',inputSchema:{type:'object',properties:{view:{type:'string',enum:['orbit','front','rear','side','top','room']},room:{type:'string'},floors:{type:'string',enum:['all','basement','main','upper']}}},
+  execute:({view,room,floors}={})=>{const out={};if(room){const r=findRoom(room);if(!r)throw new Error('No room called '+room);S.room=r.id;$('in-room').value=r.id;view='room';out.room=r.n}
+   if(view){S.view=view;$('in-view').value=view;camTo();syncTools();out.view=view;act('Camera: '+(out.room||view))}
+   if(floors){const v={all:'all',basement:'-1',main:'0',upper:'1'}[floors];if([...$('in-floor').options].some(o=>o.value===v)){S.floor=v;$('in-floor').value=v;applyVisibility();out.floors=floors;act('Floors: '+floors)}}return out}},
+ {name:'set_display',description:'Change how the twin looks: render mode, lighting (day, dusk, night or each scenario\'s own), utility lines, alarms, cinematic camera, photoreal model.',inputSchema:{type:'object',properties:{mode:{type:'string',enum:['realistic','xray','both']},lighting:{type:'string',enum:['auto','day','dusk','night']},utility_lines:B('Show pipes and wiring in every scenario'),alarms:B('Show smoke and CO alarms'),cinematic_camera:B('Play the cinematic camera'),photoreal_model:B('Use the photoreal Blender model (sample house)')}},
+  execute:(a={})=>{if(a.mode){S.render=a.mode!=='xray';S.xray=a.mode!=='realistic';syncTools();act('Render: '+a.mode)}if(a.utility_lines!=null){S.pipes=!!a.utility_lines;$('in-pipes').checked=S.pipes}if(a.alarms!=null){S.sensors=!!a.alarms;$('in-sensors').checked=S.sensors}
+   if(a.photoreal_model!=null){S.glb=!!a.photoreal_model;$('in-glb').checked=S.glb;if(S.glb)loadGLB()}if(a.lighting){setTod(a.lighting);act('Lighting: '+a.lighting)}else applyLook();update();
+   if(a.cinematic_camera!=null&&a.cinematic_camera!==CINE.on){toggleCine(!!a.cinematic_camera);act('Cinematic camera '+(a.cinematic_camera?'on':'off'))}return {ok:true}}},
+ {name:'run_all_tests',description:'Run all six tests on the building and return every score and failing check.',inputSchema:{type:'object',properties:{}},execute:()=>{act('Ran all six tests');return scoresNow()}},
+ {name:'make_pdf_report',description:'Build the full PDF test report and offer it as a download.',inputSchema:{type:'object',properties:{}},execute:()=>{act('Building the PDF report');setTimeout(()=>makePDF(null),50);return {started:true}}}];
+
+function chatRender(live){const L=$('chat-log');L.innerHTML=CHAT.log.map(m=>`<div class="msg ${m.role}">${m.acts&&m.acts.length?`<div class="acts">${m.acts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}<p>${esc(m.text)}</p></div>`).join('')+
+ (live!=null?`<div class="msg assistant live">${CHAT.acts&&CHAT.acts.length?`<div class="acts">${CHAT.acts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}<p>${live?esc(live):'<i class="dots"><b></b><b></b><b></b></i>'}</p></div>`:'');
+ if(!CHAT.log.length&&live==null)L.innerHTML=`<div class="hello"><b>Talk to your building.</b><p>Ask a question or give an instruction. The assistant reads the twin's rooms, checks and scores, and drives the 3D scene for you.</p></div>`;L.scrollTop=L.scrollHeight}
+function say(t){if(!CHAT.speak||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/en-CA/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=1.04;speechSynthesis.speak(u)}catch(_){}}
+const SYSTEM=()=>`You are the AI assistant built into a home safety digital twin in Toronto, Ontario. Building: "${PRJ.name}" (${PRJ.levels.map(l=>LVNAME[l]).join(', ')}; ${ROOMS.length} rooms). You can read and control the live 3D twin with tools: rooms, checks, scores, scenarios (rain, wind, snow, sun heat, fire, utilities), hazard inputs, the fire clock, the camera, day or night lighting, fixes, all tests and the PDF report.
+When the user asks to see or do something, call the tools to do it in the twin, then say briefly what happened and what it shows. For facts about this building, use the tools instead of guessing. Answer in 1 to 4 short sentences of plain text with no markdown, because replies may be read aloud. Mention Ontario or CSA codes only as the twin's checks name them. This is a planning tool, not an engineering assessment or code review.`;
+async function chatSend(text){text=String(text||'').trim();if(!text||CHAT.busy)return;CHAT.busy=true;$('chat-text').value='';CHAT.log.push({role:'user',text});CHAT.acts=[];chatRender('');$('chat-send').disabled=true;
+ let reply='';try{const sample=await Promise.race([getCap('sample'),sleep(6000).then(()=>null)]);
+  if(sample){const hist=CHAT.log.slice(-12).map(m=>({role:m.role,content:m.text}));while(hist.length&&hist[0].role!=='user')hist.shift();hist[0]={role:'user',content:SYSTEM()+'\n\nUser: '+hist[0].content};
+   const res=await sample(hist,{tools:TOOLS,modelTier:'default',cache:false,onText:({text:t})=>chatRender(t&&!/^Thinking/.test(t)?t:'')});reply=(res&&res.text||'').trim()||'Done.'}
+  else reply=localCommand(text)}
+ catch(e){reply=e&&e.code==='not_granted'?'Claude access was not granted for this page, so only simple commands work.':e&&e.code==='rate_limited'?'Claude is busy right now. Try again in a minute.':localCommand(text)}
+ CHAT.log.push({role:'assistant',text:reply,acts:CHAT.acts});CHAT.acts=null;CHAT.busy=false;$('chat-send').disabled=false;chatRender();say(reply)}
+// without Claude (for example on GitHub Pages) the assistant still understands plain commands
+function localCommand(q){const s=q.toLowerCase(),T=(n,a)=>TOOLS.find(t=>t.name===n).execute(a||{}),out=[],num=re=>{const m=s.match(re);return m?+m[1]:null};
+ try{for(const k of ['day','dusk','night'])if(new RegExp('\\b'+k+'(time)?\\b').test(s)){T('set_display',{lighting:k});out.push(`Switched to ${k} lighting.`);break}
+  if(/x-?ray/.test(s))T('set_display',{mode:'xray'});else if(/realistic/.test(s))T('set_display',{mode:'realistic'});
+  let sc=/fire|burn|smoke/.test(s)?'fire':/rain|storm|flood/.test(s)?'rain':/snow/.test(s)?'snow':/wind/.test(s)?'wind':/\bsun\b|heat|hot/.test(s)?'sun':/gas|electric|water|util|pipe/.test(s)?'utilities':null;
+  const room=ROOMS.slice().sort((a,b)=>b.n.length-a.n.length).find(r=>s.includes(r.n.toLowerCase())||s.includes(r.n.toLowerCase().split(' ')[0]));
+  if(sc==='fire'&&room){T('set_conditions',{fire_room:room.id});T('set_view',{room:room.id});out.push(`Fire started in the ${room.n.toLowerCase()}.`)}else if(sc)T('set_scenario',{scenario:sc});else if(room){T('set_view',{room:room.id});out.push(`Showing the ${room.n.toLowerCase()}.`)}
+  const mm=num(/(\d+)\s*mm/),kmh=num(/(\d+)\s*km/),cm=num(/(\d+)\s*cm/);if(mm!=null)T('set_conditions',{rain_mm_per_h:mm});if(kmh!=null)T('set_conditions',{wind_kmh:kmh});if(cm!=null)T('set_conditions',{snow_cm:cm});
+  if(/sprinkler/.test(s))T('set_conditions',{sprinklers:!/no |without|remove/.test(s)});if(/close.*door|doors closed/.test(s))T('set_conditions',{doors_closed:true});
+  if(/top view|from above|plan view/.test(s))T('set_view',{view:'top'});if(/street|front view/.test(s))T('set_view',{view:'front'});if(/cinematic|film/.test(s))T('set_display',{cinematic_camera:true});
+  if(/pdf|report/.test(s)){T('make_pdf_report');out.push('Building the PDF report now.')}
+  if(/all tests|run (the )?tests|whole home|overall|score/.test(s)){const r=T('run_all_tests');out.push(`Whole-home score ${r.whole_home} out of 100. `+(r.fails.length?`Failing: ${r.fails.slice(0,3).join('; ')}.`:'No failing checks.'))}
+  if(/fix|suggest|improve|what should|recommend/.test(s)){const g=T('get_suggestions',sc?{scenario:sc}:{});out.push(g.fixes.length?`Top fix for ${g.scenario.toLowerCase()}: ${g.fixes[0].fix.toLowerCase()}, +${g.fixes[0].adds_points} points.`:`Nothing left to fix in ${g.scenario.toLowerCase()}.`)}
+  if(!out.length&&(sc||mm!=null||kmh!=null||cm!=null)){const st=scoresNow();out.push(`${TABNAME[S.tab]} scenario: score ${st.by_scenario[TABNAME[S.tab]]} out of 100.`)}}catch(e){out.push(String(e.message||e))}
+ return out.length?out.join(' '):'Claude isn\'t available on this copy, so I understand simple commands: "fire in the kitchen", "night", "rain 100 mm", "show bedroom 2", "what should I fix", "run all tests", "PDF report".'}
+$('chat-form').addEventListener('submit',e=>{e.preventDefault();chatSend($('chat-text').value)});
+$('chat-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chatSend(b.textContent)});
+$('speak').onchange=e=>{CHAT.speak=e.target.checked;if(!CHAT.speak&&window.speechSynthesis)speechSynthesis.cancel()};
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');if(!SR)mic.hidden=true;else mic.onclick=()=>{if(CHAT.rec){CHAT.rec.stop();return}
+ try{const r=new SR();CHAT.rec=r;r.lang='en-CA';r.interimResults=true;let fin='';mic.classList.add('on');mic.setAttribute('aria-pressed','true');
+  r.onresult=e=>{let t='';for(const x of e.results){t+=x[0].transcript;if(x.isFinal)fin=t}$('chat-text').value=t};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){CHAT.log.push({role:'assistant',text:'The microphone is blocked here. Allow microphone access for this page, or type instead.'});chatRender()}};
+  r.onend=()=>{CHAT.rec=null;mic.classList.remove('on');mic.setAttribute('aria-pressed','false');if(fin)chatSend(fin)};r.start()}catch(_){CHAT.rec=null;mic.classList.remove('on')}}}
+function setPane(k){$('pane-sg').hidden=k!=='sg';$('pane-chat').hidden=k!=='chat';$('at-sg').setAttribute('aria-selected',k==='sg');$('at-chat').setAttribute('aria-selected',k==='chat');if(k==='chat'){chatRender();setTimeout(()=>$('chat-text').focus(),30)}}
+$('at-sg').onclick=()=>setPane('sg');$('at-chat').onclick=()=>setPane('chat');chatRender();
+
+resize();renderInputs();loadProject(SAMPLE);requestAnimationFrame(frame);if(renderer){if(S.glb)loadGLB();loadHDR('day');loadHDR('dusk');loadHDR('night')}
 }
 
 </script>

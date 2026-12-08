@@ -14,6 +14,8 @@ A browser-based digital twin of a Toronto home. It stress-tests the house agains
   - **PDF plans:** Claude reads the rooms, sizes, doors, windows and north arrow, then rebuilds the house in 3D. This works in the Claude-hosted version; on GitHub Pages, try the built-in example plan.
   - **3D models:** the model is cut through on each floor to find its floors and enclosed rooms automatically, then shown in the twin. Claude names the rooms where it's available; otherwise types are guessed from room size and shape.
   - All six tests then run on the uploaded house.
+- **AI assistant: talk to your building.** Type or speak a question or an instruction, such as "start a kitchen fire at night", "is the basement safe in a 100 mm storm?" or "what should I fix first?". The assistant reads the twin's rooms, checks and scores, drives the 3D scene, and can read its answers aloud. With Claude it uses tools to control every part of the twin; on GitHub Pages it understands plain commands.
+- **Day, dusk and night.** Photographic skies (Poly Haven, CC0) light the scene. At night, rooms, windows and street lamps light up.
 - **PDF report.** One click produces a 10–12 page report: scores, floor plans, a 3D snapshot and checks for every test, tested suggestions, and methods with code references.
 - **Cinematic 3D.** The sample house is the furnished Blender model, exported from the OpenUSD twin. The 3D view adds ambient occlusion, a film grade, a cinematic camera, a compass and a live scale bar.
 
