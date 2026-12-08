@@ -10,7 +10,10 @@ A browser-based digital twin of a Toronto home. It stress-tests the house agains
 
 - **Six tests, one score.** Rain and basement flooding, wind pressure and roof uplift, roof snow load and vent clearance, solar heat gain, room-by-room fire spread and escape time, and utilities. Each test checks the house against the Ontario Building Code, the Ontario Fire Code, CSA C22.1 and CSA B149.1.
 - **AI suggestions you can trust.** Each fix (sump pump, backwater valve, sprinklers, heat pump, triple glazing and more) is applied in the twin, the scenario is re-run, and the fixes are ranked by the safety they add. Toronto subsidies are tagged.
-- **Any blueprint.** Upload floor plans as images or a PDF. Claude reads the rooms, sizes, doors, windows and north arrow, rebuilds the house in 3D and runs all six tests. AI plan reading works in the Claude-hosted version; on GitHub Pages, try the built-in example plan.
+- **Any blueprint or 3D model.** Upload a PDF floor plan, or a 3D model in GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USDZ or 3DS format.
+  - **PDF plans:** Claude reads the rooms, sizes, doors, windows and north arrow, then rebuilds the house in 3D. This works in the Claude-hosted version; on GitHub Pages, try the built-in example plan.
+  - **3D models:** the model is cut through on each floor to find its floors and enclosed rooms automatically, then shown in the twin. Claude names the rooms where it's available; otherwise types are guessed from room size and shape.
+  - All six tests then run on the uploaded house.
 - **PDF report.** One click produces a 10–12 page report: scores, floor plans, a 3D snapshot and checks for every test, tested suggestions, and methods with code references.
 - **Cinematic 3D.** The sample house is the furnished Blender model, exported from the OpenUSD twin. The 3D view adds ambient occlusion, a film grade, a cinematic camera, a compass and a live scale bar.
 

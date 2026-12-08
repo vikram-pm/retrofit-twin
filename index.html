@@ -84,6 +84,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media(max-width:760px){.top .ghost{padding:8px 10px}.proj{max-width:100%;order:5;margin-left:0}.nav{transform:scale(.86);transform-origin:left bottom}}
 @media(max-width:560px){.row2{grid-template-columns:1fr}.frow{grid-template-columns:48px minmax(0,1fr) 36px}.frow select{grid-column:2}.frow button{grid-row:1;grid-column:3}.trow{grid-template-columns:20px minmax(0,1fr) 40px}.tdet{grid-column:2/4}}
 
+.mrow{grid-template-columns:44px minmax(0,1fr) 36px}.m3{width:44px;height:44px;border-radius:8px;background:#1f2a12;color:#b8ec7a;display:grid;place-items:center}.mrow b small{color:var(--mute);font-weight:400;margin-left:6px}
+.mopts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 4px 4px}.mopts label{display:grid;gap:4px;font-size:12px;color:var(--mute)}.mopts select{min-height:36px;padding:6px 8px;font-size:13px}
+@media(max-width:560px){.mopts{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -969,6 +973,11 @@ function buildUtilG(){const zc={'-1':-0.55,'0':2.85,'1':6.25},m=R[PRJ.mech]||ROO
 /* ================= photoreal Blender model (sample house) ================= */
 // GitHub Pages and local copies serve the model next to the page; the Claude-hosted copy keeps it as an asset
 const GLB_URL=/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)?'house.glb':'/_blob/27d5d0cab387b3fad9b34437f520ddcb';
+// an uploaded 3D model replaces the generated house; tall parts (walls, roofs) turn see-through in X-ray, furniture stays solid
+const MODEL={root:null,shell:[],clip:new THREE.Plane(new THREE.Vector3(0,-1,0),1e4)};
+function setModel(p){if(MODEL.root){scene.remove(MODEL.root);MODEL.root=null}MODEL.shell=[];if(!p.model)return;const root=p.model.root;root.position.set(-p.shift[0]-CX,-p.model.floor0,p.shift[1]+CY);scene.add(root);MODEL.root=root;
+ root.updateMatrixWorld(true);const b=new THREE.Box3();root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;b.setFromObject(o);const h=b.max.y-b.min.y,a=(b.max.x-b.min.x)*(b.max.z-b.min.z),shell=h>1.6||(h<0.6&&a>8);
+  const ms=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const c=m.clone();c.side=THREE.DoubleSide;c.clippingPlanes=[MODEL.clip];c.clipShadows=true;if(shell)MODEL.shell.push({m:c,op:c.opacity,tr:c.transparent});return c});o.material=Array.isArray(o.material)?ms:ms[0]})}
 const GLB={root:null,state:'idle',shell:[],trees:[],wet:[],clip:new THREE.Plane(new THREE.Vector3(0,-1,0),1e4)};
 const glbOn=()=>!!(GLB.root&&S.glb&&S.render&&PRJ.sample);
 function setLoad(msg,p){const el=$('load');if(!el)return;el.hidden=!msg;$('load-t').textContent=msg||'';$('load-b').style.width=Math.round(clamp(p||0,0,1)*100)+'%'}
@@ -994,6 +1003,7 @@ function applyLook(){if(!renderer)return;const real=S.render,gl=glbOn();
  EDGES.forEach(e=>e.visible=(!real||S.xray)&&!(gl&&e.userData.house));XM.edge.opacity=real?0.18:0.42;
  ENV.visible=real;ENV_S.visible=PRJ.sample;ENV_G.visible=!PRJ.sample;ENV_S.traverse(o=>{if(o.isMesh)o.visible=!gl||o.userData.keep});
  TECH.visible=!real;TECH_S.visible=PRJ.sample;sky.visible=real;
+ MODEL.shell.forEach(s=>{const m=s.m;m.transparent=S.xray||s.tr;m.opacity=S.xray?Math.min(s.op,0.14):s.op;m.depthWrite=!S.xray&&!s.tr;m.needsUpdate=true});
  if(GLB.root){GLB.root.visible=gl;GLB.shell.forEach(s=>{const m=s.m;m.transparent=S.xray||s.tr;m.opacity=S.xray?Math.min(s.op,m.userData.xop):s.op;m.depthWrite=!S.xray&&!s.tr;m.needsUpdate=true})}
  scene.fog=real?new THREE.Fog(0xbfc9d3,90,320):new THREE.Fog(0x0b0c0d,70,170);if(!real){scene.background=null;scene.environment=null}
  bloom.strength=real?0.25:0.55;const cine=(S.cine||CINE.on)&&real;gtao.enabled=cine&&!S.xray;grade.enabled=cine;grade.uniforms.uAmt.value=cine?1:0;
@@ -1010,7 +1020,7 @@ function setWet(on){if(on===WET_ON)return;WET_ON=on;for(const m of [RM.asph,RM.c
  const grass=m===LAWN||/grass/i.test(m.name);m.roughness=on?u.base.r*(grass?0.7:0.28):u.base.r;m.color.copy(u.base.c).multiplyScalar(on?(grass?0.8:0.62):1);m.envMapIntensity=on?u.base.e*1.6:u.base.e;m.needsUpdate=true}}
 
 /* ================= frame update ================= */
-function applyVisibility(){const f=S.floor;groups['-1'].visible=true;groups['0'].visible=f!=='-1';groups['1'].visible=f==='all'||f==='1';GR.visible=f==='all';GLB.clip.constant=f==='all'?1e4:f==='1'?6.75:f==='0'?3.35:-0.02}
+function applyVisibility(){const f=S.floor;groups['-1'].visible=true;groups['0'].visible=f!=='-1';groups['1'].visible=f==='all'||f==='1';GR.visible=f==='all';GLB.clip.constant=f==='all'?1e4:f==='1'?6.75:f==='0'?3.35:-0.02;const top=lv=>Math.max(...ROOMS.filter(r=>r.lv===lv).map(r=>r.z[1]),-1e3)+0.25;MODEL.clip.constant=f==='all'?1e4:f==='1'?top(1):f==='0'?top(0):top(-1)}
 let camGoal=null;
 function camTo(){const v=S.view,r=R[S.room];let pos,tgt;const k0=(stage.clientWidth/Math.max(1,stage.clientHeight))<1?1.5:1,k=k0*PRJ.scale;
  if(v==='front'){pos=[4,6,40*k];tgt=[0,2.5,0]}if(v==='rear'){pos=[-6,12,-42*k];tgt=[0,1,-4]}if(v==='side'){pos=[46*k,8,6];tgt=[0,2,0]}if(v==='top'){pos=[0.01,58*k,0.01];tgt=[0,0,0]}
@@ -1049,7 +1059,7 @@ function sceneState(){if(!renderer)return;const t=S.tab;Object.values(L3).forEac
   if(t==='util'&&r.wet){c=new THREE.Color(0x17324a);o=0.6}
   tile.material.opacity=o;if(c)tile.material.color.copy(c);const s2=Math.max(0.02,sm),dz=s2*(H-0.1);vol.scale.y=s2;vol.position.copy(P(r.cx,r.cy,r.z[1]-0.05-dz/2));
   vol.material.opacity=sm>0.02?Math.min(0.55,0.14+sm*0.45):0;vol.material.color.setHex(sm>0.5?0x484e54:0x8a939a)});
- const rm=rainModel(),bl=PRJ.levels[0],bb=lvBox(bl),bz=LV[bl][0],tr=topRoof(),rc=[(tr[0]+tr[1])/2,(tr[2]+tr[3])/2];
+ const rm=rainModel(),bl=PRJ.levels[0],bb=lvBox(bl),bz=Math.min(...ROOMS.filter(r=>r.lv===bl).map(r=>r.z[0])),tr=topRoof(),rc=[(tr[0]+tr[1])/2,(tr[2]+tr[3])/2];
  fx.flood.scale.set(bb[1]-bb[0],Math.max(0.001,rm.depth),bb[3]-bb[2]);fx.flood.position.copy(P((bb[0]+bb[1])/2,(bb[2]+bb[3])/2,bz+rm.depth/2));
  fx.pond.scale.set(tr[1]-tr[0],Math.max(0.001,rm.pond),tr[3]-tr[2]);fx.pond.position.copy(P(rc[0],rc[1],tr[4]+0.02+rm.pond/2));fx.rain.material.opacity=clamp(0.25+S.rain.mm/220,0.25,0.62);
  if(rainOn){if(rm.depth>0.01)lbl('flood',`${PRJ.basement?'Basement':'Floor'} water ${(rm.depth*100).toFixed(0)} cm`,rm.depth>0.05?'bad':'warn',P(bb[1]-2.3,bb[2]+2.4,bz+rm.depth+0.3));lbl('runoff',`Roof sheds ${Math.round(rm.runoff).toLocaleString()} L/min`,'info',P(rc[0],rc[1],tr[4]+1))}
@@ -1169,7 +1179,7 @@ const ro=new ResizeObserver(()=>{resize();renderPlan()});ro.observe(stage);ro.ob
 /* ================= projects: sample house or a blueprint ================= */
 function loadProject(p){PRJ=p;ROOMS=p.rooms;LINKS=p.links;WIN=p.win;SINKS=p.sinks;prepRooms();CX=(p.fp[0]+p.fp[1])/2;CY=(p.fp[2]+p.fp[3])/2;
  ROOF_S=p.roofs.map(([x0,x1,y0,y1,z])=>({x0:x0-CX-0.15,x1:x1-CX+0.15,z0:-(y1-CY)-0.15,z1:-(y0-CY)+0.15,y:z}));
- if(renderer){clearHouse();BUILDING=true;p.sample?buildSampleHouse():buildGenericHouse();BUILDING=false;buildOverlays();if(!p.sample)buildEnvG();
+ if(renderer){clearHouse();BUILDING=true;p.sample?buildSampleHouse():p.model?null:buildGenericHouse();BUILDING=false;setModel(p);buildOverlays();if(!p.sample)buildEnvG();
   (p.basement?groups['-1']:groups['0']).add(fx.flood);
   fx.snowRoofs.forEach(m=>m.parent&&m.parent.remove(m));fx.snowRoofs=p.roofs.map(r=>{const m=new THREE.Mesh(UNIT,snowRoofMat);m.userData.r=r;m.castShadow=true;m.receiveShadow=true;groups.roof.add(m);return m});
   if(fx.snowGround){scene.remove(fx.snowGround);fx.snowGround.geometry.dispose()}
@@ -1193,7 +1203,7 @@ function normalizeProject(j,meta={}){const rooms=[],used={},slug=s=>String(s||'r
  for(const L of (Array.isArray(j.levels)?j.levels:[])){const lv=clamp(Math.round(+L.level||0),-1,1);
   for(const r of (Array.isArray(L.rooms)?L.rooms:[])){const x=+r.x,y=+r.y,w=+r.w,d=+r.d;if(![x,y,w,d].every(isFinite)||w<0.6||d<0.6||w>40||d>40)continue;
    let type=String(r.type||'other').toLowerCase();if(!RTYPES.includes(type))type='other';let id=slug(r.name||type);if(used[id]){used[id]++;id+='-'+used[id]}else used[id]=1;
-   rooms.push({id,n:String(r.name||type).slice(0,40),type,lv,b:[x,x+w,y,y+d],src:String(r.name||'').toLowerCase().trim()})}}
+   rooms.push({id,n:String(r.name||type).slice(0,40),type,lv,b:[x,x+w,y,y+d],src:String(r.name||'').toLowerCase().trim(),zIn:Array.isArray(r.z)&&r.z.length===2&&r.z.every(isFinite)?r.z.map(Number):null})}}
  if(rooms.length<2)throw {message:'Fewer than two rooms could be read from the plan. Try a clearer image with room labels and dimensions.'};
  let levels=[...new Set(rooms.map(r=>r.lv))].sort((a,b)=>a-b);const mainLv=levels.includes(0)?0:levels[0],bbL=lv=>bbox(rooms.filter(r=>r.lv===lv)),mb=bbL(mainLv);
  for(const lv of levels){if(lv===mainLv)continue;const b=bbL(lv),ox=Math.max(0,Math.min(b[1],mb[1])-Math.max(b[0],mb[0])),oy=Math.max(0,Math.min(b[3],mb[3])-Math.max(b[2],mb[2]));
@@ -1204,7 +1214,7 @@ function normalizeProject(j,meta={}){const rooms=[],used={},slug=s=>String(s||'r
   const snap=v=>{for(const c of cl)if(v>=c.min-1e-9&&v<=c.max+1e-9)return Math.round(c.s/c.n*100)/100;return v};rs.forEach(r=>{r.b[i0]=snap(r.b[i0]);r.b[i1]=snap(r.b[i1])})}}
  for(let i=rooms.length-1;i>=0;i--){const r=rooms[i];if(r.b[1]-r.b[0]<0.5||r.b[3]-r.b[2]<0.5)rooms.splice(i,1)}
  levels=[...new Set(rooms.map(r=>r.lv))].sort((a,b)=>a-b);
- const all=bbox(rooms);rooms.forEach(r=>{r.b[0]-=all[0];r.b[1]-=all[0];r.b[2]-=all[2];r.b[3]-=all[2];r.z=r.type==='garage'&&r.lv===0?[-0.15,3.2]:LV[r.lv].slice();r.wet=['bathroom','kitchen','laundry'].includes(r.type)?1:0;r.bed=r.type==='bedroom'?1:0;r.cx=(r.b[0]+r.b[1])/2;r.cy=(r.b[2]+r.b[3])/2;r.area=(r.b[1]-r.b[0])*(r.b[3]-r.b[2])});
+ const all=bbox(rooms);rooms.forEach(r=>{r.b[0]-=all[0];r.b[1]-=all[0];r.b[2]-=all[2];r.b[3]-=all[2];r.z=r.zIn||(r.type==='garage'&&r.lv===0?[-0.15,3.2]:LV[r.lv].slice());r.wet=['bathroom','kitchen','laundry'].includes(r.type)?1:0;r.bed=r.type==='bedroom'?1:0;r.cx=(r.b[0]+r.b[1])/2;r.cy=(r.b[2]+r.b[3])/2;r.area=(r.b[1]-r.b[0])*(r.b[3]-r.b[2])});
  const byName=nm=>{nm=String(nm||'').toLowerCase().trim();if(!nm)return null;return rooms.find(r=>r.src===nm)||rooms.find(r=>r.src&&(r.src.includes(nm)||nm.includes(r.src)))||null};
  const links=[],has=(a,b)=>links.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a)),add=(a,b,k)=>{if(a&&b&&a!==b&&!has(a,b))links.push([a,b,k])},exits=new Set();
  for(const L of (j.levels||[]))for(const dd of (L.doors||[])){const a=byName(dd.a),b=byName(dd.b),k=['door','open','stair','exterior'].includes(dd.kind)?dd.kind:'door';
@@ -1246,7 +1256,7 @@ function normalizeProject(j,meta={}){const rooms=[],used={},slug=s=>String(s||'r
   fp,house,roofs,top,upFloor:levels.includes(1)?3.4:0,roofArea:roofs.reduce((a,r)=>a+ar(r),0),roofMain:roofs.filter(r=>r[4]===top).reduce((a,r)=>a+ar(r),0),
   mech,garage:gar?gar.id:null,fireRoom,basement:levels.includes(-1),svc:[house[0]+0.15,clamp(mr.cy,house[2]+1,house[3]-1)],scale:clamp(Math.max(fp[1]-fp[0],fp[3]-fp[2])/23,0.5,2),
   ob:{lo:ell(l0,l1?3.4:top+0.6),hi:l1?ell(l1,top+0.6):null},presets,frontSide:'S',garageSide:gar?(extLen(gar,'S',rooms)>2?'S':['N','E','W'].sort((a,b)=>extLen(gar,b,rooms)-extLen(gar,a,rooms))[0]):'S',
-  conf:isFinite(+j.confidence)?clamp(+j.confidence,0,1):null,warnings:(Array.isArray(j.warnings)?j.warnings:[]).map(w=>String(w).slice(0,160)).slice(0,6),thumbs:meta.thumbs||[]}}
+  shift:[all[0],all[2]],conf:isFinite(+j.confidence)?clamp(+j.confidence,0,1):null,warnings:(Array.isArray(j.warnings)?j.warnings:[]).map(w=>String(w).slice(0,160)).slice(0,6),thumbs:meta.thumbs||[]}}
 const EXAMPLE={name:'Example · two-storey detached home',north_deg:15,confidence:1,levels:[
  {level:-1,rooms:[{name:'Furnace room',type:'mechanical',x:0,y:0,w:4.5,d:3.5},{name:'Laundry',type:'laundry',x:4.5,y:0,w:4.5,d:3.5},{name:'Basement stair',type:'stair',x:0,y:3.5,w:2.4,d:1.5},{name:'Lower hall',type:'hall',x:2.4,y:3.5,w:6.6,d:1.5},{name:'Rec room',type:'family',x:0,y:5,w:6,d:5},{name:'Storage',type:'storage',x:6,y:5,w:3,d:5}]},
  {level:0,rooms:[{name:'Foyer',type:'foyer',x:0,y:0,w:3,d:3.5},{name:'Office',type:'office',x:3,y:0,w:3.5,d:3.5},{name:'Powder room',type:'bathroom',x:6.5,y:0,w:2.5,d:3.5},{name:'Stair',type:'stair',x:0,y:3.5,w:2.4,d:1.5},{name:'Hall',type:'hall',x:2.4,y:3.5,w:6.6,d:1.5},
@@ -1293,27 +1303,34 @@ $('m-close').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.tar
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)closeModal();else if(CINE.on)toggleCine(false)});
 
 /* ---- upload a blueprint ---- */
-const BP={pages:[]};
-function openUpload(){BP.pages=[];openModal(`<h2 id="m-title">Build a twin from your blueprint</h2>
- <p class="msub">Upload floor plans as images or a PDF, one floor per image or page. Claude reads the rooms, sizes, doors and windows, the twin is rebuilt in 3D, and all six tests run on it.</p>
- <label class="drop" id="drop"><input type="file" id="bp-file" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" multiple hidden><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px;color:var(--lime)"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Drop floor plans here or choose files</b><span>PNG, JPG or PDF · up to 4 floors</span></label>
+const BP={pages:[],model:null};
+function openUpload(){BP.pages=[];BP.model=null;openModal(`<h2 id="m-title">Build a twin from your blueprint</h2>
+ <p class="msub">Upload PDF floor plans (one floor per page) or a 3D model of the house. Claude reads the rooms, sizes, doors and windows; a 3D model is cut floor by floor to find its rooms and then shown in the twin. All six tests run on the result.</p>
+ <label class="drop" id="drop"><input type="file" id="bp-file" accept=".pdf,application/pdf,.glb,.gltf,.obj,.fbx,.stl,.ply,.dae,.3mf,.usdz,.3ds,.wrl,image/png,image/jpeg,image/webp" multiple hidden><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px;color:var(--lime)"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Drop a PDF blueprint or a 3D model here</b><span>PDF · GLB · glTF · OBJ · FBX · STL · PLY · DAE · 3MF · USDZ · 3DS (plan images also work)</span></label>
  <div class="files" id="bp-list"></div>
  <div class="row2"><div><div class="lab">Project name</div><input class="num" id="bp-name" placeholder="e.g. 42 Maple Ave" maxlength="60"></div><div><div class="lab">Scale hint (optional)</div><input class="num" id="bp-hint" placeholder="e.g. the house is 9 m wide" maxlength="120"></div></div>
  <div class="steps" id="bp-steps" hidden></div><p class="mnote" id="bp-note"></p>
  <div class="mact">${PRJ.sample?'':'<button class="ghost" id="bp-sample">Back to sample house</button>'}<button class="ghost" id="bp-example">Try the example plan</button><button class="cta" id="bp-go" disabled>Read plan and build twin</button></div>`);
  const inp=$('bp-file'),drop=$('drop');inp.onchange=()=>{addFiles([...inp.files]);inp.value=''};
  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
- drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));$('bp-go').onclick=buildFromBlueprint;
+ drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));$('bp-go').onclick=()=>BP.model?buildFromModel():buildFromBlueprint();
  $('bp-example').onclick=()=>{BUSY=false;closeModal();loadProject(normalizeProject(EXAMPLE,{name:'Example · two-storey detached home',src:'Built-in example plan'}));runAllTests()};
  if($('bp-sample'))$('bp-sample').onclick=()=>{closeModal();loadProject(SAMPLE)};renderBP()}
 async function addFiles(files){const note=$('bp-note');note.className='mnote';note.textContent='';
+ const mf=files.find(isModel);if(mf){if(mf.size>150e6){note.textContent='That model is over 150 MB. Export a lighter copy (decimated, no site) and try again.';note.className='mnote err';return}
+  BP.pages=[];const ex=extOf(mf);BP.model={file:mf,up:['stl','ply','3ds','3mf'].includes(ex)?'z':'y',unit:'auto',low:'auto'};renderBP();return}
+ BP.model=null;
  for(const f of files.slice(0,6)){try{if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){note.textContent='Opening '+f.name+'…';const pg=await pdfPages(f);pg.forEach((p,i)=>BP.pages.push({...p,name:f.name+(pg.length>1?' · page '+(i+1):''),level:null}))}
   else if(/^image\//.test(f.type)){const u=URL.createObjectURL(f);try{BP.pages.push({...(await imgToPage(u)),name:f.name,level:null})}finally{URL.revokeObjectURL(u)}}
   else{note.textContent=f.name+' is not an image or a PDF.';note.className='mnote err'}}catch(e){note.textContent='Could not open '+f.name+': '+(e&&e.message||e);note.className='mnote err'}}
  if(BP.pages.length>4){BP.pages=BP.pages.slice(0,4);note.textContent='Only the first four floors are used.'}else if(note.className==='mnote')note.textContent='';
  const n=BP.pages.length,seq=n===1?[0]:n===2?[0,1]:n===3?[-1,0,1]:[-1,0,1,1],guess=nm=>/base|lower|cellar|bsmt/i.test(nm)?-1:/second|upper|2nd|level 2|floor 2/i.test(nm)?1:/main|ground|first|1st/i.test(nm)?0:null;
  BP.pages.forEach((p,i)=>{if(p.level==null)p.level=guess(p.name)??seq[i]});renderBP()}
-function renderBP(){const L=$('bp-list');if(!L)return;L.innerHTML=BP.pages.map((p,i)=>`<div class="frow"><img src="${esc(p.url)}" alt=""><b title="${esc(p.name)}">${esc(p.name)}</b><select data-bpl="${i}" aria-label="Floor shown in ${esc(p.name)}"><option value="-1">Basement</option><option value="0">Main floor</option><option value="1">Upper floor</option></select><button data-bpx="${i}" aria-label="Remove ${esc(p.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
+function renderBP(){const L=$('bp-list');if(!L)return;if(BP.model){const M=BP.model;L.innerHTML=`<div class="frow mrow"><span class="m3"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span><b title="${esc(M.file.name)}">${esc(M.file.name)} <small>${(M.file.size/1e6).toFixed(1)} MB</small></b><button data-bpx="m" aria-label="Remove model"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="mopts"><label>Up axis<select id="mo-up"><option value="y">Y up (glTF, Blender export)</option><option value="z">Z up (CAD, Revit, SketchUp)</option></select></label><label>Units<select id="mo-unit"><option value="auto">Detect</option><option value="m">Metres</option><option value="cm">Centimetres</option><option value="mm">Millimetres</option><option value="ft">Feet</option><option value="in">Inches</option></select></label><label>Lowest floor<select id="mo-low"><option value="auto">Detect</option><option value="basement">Basement</option></select></label></div></div>`;
+  $('mo-up').value=M.up;$('mo-unit').value=M.unit;$('mo-low').value=M.low;$('mo-up').onchange=e=>M.up=e.target.value;$('mo-unit').onchange=e=>M.unit=e.target.value;$('mo-low').onchange=e=>M.low=e.target.value;
+  L.querySelector('[data-bpx]').onclick=()=>{BP.model=null;renderBP()};$('bp-go').disabled=false;$('bp-go').textContent='Analyse model and build twin';return}
+ if($('bp-go'))$('bp-go').textContent='Read plan and build twin';L.innerHTML=BP.pages.map((p,i)=>`<div class="frow"><img src="${esc(p.url)}" alt=""><b title="${esc(p.name)}">${esc(p.name)}</b><select data-bpl="${i}" aria-label="Floor shown in ${esc(p.name)}"><option value="-1">Basement</option><option value="0">Main floor</option><option value="1">Upper floor</option></select><button data-bpx="${i}" aria-label="Remove ${esc(p.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
  L.querySelectorAll('[data-bpl]').forEach(s=>{s.value=String(BP.pages[+s.dataset.bpl].level);s.onchange=()=>BP.pages[+s.dataset.bpl].level=+s.value});L.querySelectorAll('[data-bpx]').forEach(b=>b.onclick=()=>{BP.pages.splice(+b.dataset.bpx,1);renderBP()});$('bp-go').disabled=!BP.pages.length}
 function steps(st){const el=$('bp-steps');if(!el)return;el.hidden=false;el.innerHTML=st.map(([s,t,sm])=>`<div class="step ${s}"><i></i><span>${esc(t)}</span>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('')}
 async function buildFromBlueprint(){if(BUSY||!BP.pages.length)return;const note=$('bp-note');note.className='mnote';note.textContent='';BUSY=true;$('bp-go').disabled=true;
@@ -1330,6 +1347,96 @@ async function buildFromBlueprint(){if(BUSY||!BP.pages.length)return;const note=
   loadProject(prj);st[2][0]='ok';st[3][0]='run';steps(st);await sleep(300);st[3][0]='ok';steps(st);await sleep(450);BUSY=false;runAllTests()}
  catch(e){BUSY=false;const i=st.findIndex(s=>s[0]==='run');if(i>=0)st[i][0]='err';steps(st);note.className='mnote err';
   note.textContent=e&&e.code==='not_granted'?'Claude access was not granted for this page.':e&&e.code==='rate_limited'?'Claude is busy right now. Wait a minute and try again.':(e&&e.message)||'Something went wrong reading the plan.';$('bp-go').disabled=false}}
+
+/* ---- 3D model upload: floors from horizontal faces, rooms from a section cut 1.2 m above each floor ---- */
+const MODEL_EXT={glb:'gltf',gltf:'gltf',obj:'obj',fbx:'fbx',stl:'stl',ply:'ply',dae:'dae','3mf':'3mf',usdz:'usdz','3ds':'3ds',wrl:'vrml'};
+const extOf=f=>(f.name.split('.').pop()||'').toLowerCase(),isModel=f=>!!MODEL_EXT[extOf(f)];
+async function parse3D(file){const ext=extOf(file),k=MODEL_EXT[ext],buf=await file.arrayBuffer(),txt=()=>new TextDecoder().decode(buf),M=p=>import('three/addons/loaders/'+p);
+ const solid=g=>{if(!g.attributes.normal)g.computeVertexNormals();const c=!!g.attributes.color;return new THREE.Mesh(g,std({color:c?0xffffff:0xd9d6cf,vertexColors:c,roughness:0.8}))};
+ if(k==='gltf'){const {GLTFLoader:GL}=await M('GLTFLoader.js'),l=new GL();try{const {MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');l.setMeshoptDecoder(MeshoptDecoder)}catch(_){}return (await l.parseAsync(ext==='gltf'?txt():buf,'')).scene}
+ if(k==='obj'){const {OBJLoader}=await M('OBJLoader.js');return new OBJLoader().parse(txt())}
+ if(k==='fbx'){const {FBXLoader}=await M('FBXLoader.js');return new FBXLoader().parse(buf,'')}
+ if(k==='stl'){const {STLLoader}=await M('STLLoader.js');return solid(new STLLoader().parse(buf))}
+ if(k==='ply'){const {PLYLoader}=await M('PLYLoader.js');return solid(new PLYLoader().parse(buf))}
+ if(k==='dae'){const {ColladaLoader}=await M('ColladaLoader.js');return new ColladaLoader().parse(txt(),'').scene}
+ if(k==='3mf'){const {ThreeMFLoader}=await M('3MFLoader.js');return new ThreeMFLoader().parse(buf)}
+ if(k==='usdz'){const {USDZLoader}=await M('USDZLoader.js');return new USDZLoader().parse(buf)}
+ if(k==='3ds'){const {TDSLoader}=await M('TDSLoader.js');return new TDSLoader().parse(buf,'')}
+ if(k==='vrml'){const {VRMLLoader}=await M('VRMLLoader.js');return new VRMLLoader().parse(txt(),'')}
+ throw {message:'This file type is not supported: .'+ext}}
+const UNITS={auto:0,m:1,cm:0.01,mm:0.001,ft:0.3048,in:0.0254};
+function prepModel(obj,zUp,unit){const root=new THREE.Group(),inner=new THREE.Group();inner.add(obj);root.add(inner);if(zUp)inner.rotation.x=-Math.PI/2;
+ root.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(inner);const H=b.max.y-b.min.y;let k=UNITS[unit]||0;
+ if(!k)k=H>1000?0.001:H>100?0.01:H>45?0.0254:H>16?0.3048:1;inner.scale.multiplyScalar(k);root.updateMatrixWorld(true);return {root,inner,k}}
+function buildingBox(inner){const bb=new THREE.Box3(),t=new THREE.Box3();inner.traverse(o=>{if(!o.isMesh)return;t.setFromObject(o);if(t.max.y-t.min.y>1.0&&t.max.x-t.min.x<80&&t.max.z-t.min.z<80)bb.union(t)});return bb.isEmpty()?new THREE.Box3().setFromObject(inner):bb}
+function findFloors(inner,bb){const bins=new Map(),res=0.1,v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],e1=new THREE.Vector3(),e2=new THREE.Vector3(),n=new THREE.Vector3();let tris=0;
+ inner.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.geometry.attributes.position||tris>4e6)return;const g=o.geometry,pos=g.attributes.position,idx=g.index,mw=o.matrixWorld,N=idx?idx.count:pos.count;
+  for(let i=0;i+2<N;i+=3){for(let k=0;k<3;k++)v[k].fromBufferAttribute(pos,idx?idx.getX(i+k):i+k).applyMatrix4(mw);
+   const cx=(v[0].x+v[1].x+v[2].x)/3,cz=(v[0].z+v[1].z+v[2].z)/3;if(cx<bb.min.x||cx>bb.max.x||cz<bb.min.z||cz>bb.max.z)continue;
+   e1.subVectors(v[1],v[0]);e2.subVectors(v[2],v[0]);n.crossVectors(e1,e2);const a=n.length()/2;if(a<1e-7||Math.abs(n.y)/(2*a)<0.95)continue;
+   const key=Math.round((v[0].y+v[1].y+v[2].y)/3/res);bins.set(key,(bins.get(key)||0)+a);tris++}});
+ const fpA=(bb.max.x-bb.min.x)*(bb.max.z-bb.min.z),peaks=[];
+ for(const k of [...bins.keys()].sort((a,b)=>a-b)){const a=bins.get(k),y=k*res,l=peaks[peaks.length-1];if(l&&y-l.y1<0.5){l.a+=a;if(a>l.am){l.am=a;l.y=y}l.y1=y}else peaks.push({y,y1:y,a,am:a})}
+ const out=[];for(const p of peaks){if(p.a<Math.max(10,0.2*fpA)||bb.max.y-p.y<1.8)continue;if(!out.length||p.y-out[out.length-1]>=2.2)out.push(p.y)}
+ if(!out.length)out.push(bb.min.y);return out.slice(0,3)}
+// slice every triangle with horizontal planes and draw the cut lines: low cut below sills, high cut above door heads
+function sectionCut(inner,bb,y0,yTop){const res=Math.max(0.05,Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/1400),W=Math.ceil((bb.max.x-bb.min.x)/res)+10,H=Math.ceil((bb.max.z-bb.min.z)/res)+10,px0=bb.min.x-5*res,pz1=bb.max.z+5*res,m=new Uint8Array(W*H);
+ const cuts=[y0+0.6,Math.min(y0+2.3,yTop-0.4)],v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],P2=[];
+ const plot=(x,z)=>{const i=Math.floor((x-px0)/res),j=Math.floor((pz1-z)/res);if(i>=0&&i<W&&j>=0&&j<H)m[j*W+i]=1};
+ const line=(ax,az,bx,bz)=>{const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/(res*0.5)));for(let t=0;t<=n;t++)plot(ax+(bx-ax)*t/n,az+(bz-az)*t/n)};
+ inner.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const g=o.geometry,pos=g.attributes.position,idx=g.index,N=idx?idx.count:pos.count,mats=[];
+  if(o.isInstancedMesh){const t=new THREE.Matrix4();for(let k=0;k<o.count;k++){o.getMatrixAt(k,t);mats.push(t.clone().premultiply(o.matrixWorld))}}else mats.push(o.matrixWorld);
+  for(const mw of mats)for(let i=0;i+2<N;i+=3){for(let k=0;k<3;k++)v[k].fromBufferAttribute(pos,idx?idx.getX(i+k):i+k).applyMatrix4(mw);
+   for(const c of cuts){P2.length=0;for(let k=0;k<3;k++){const A=v[k],B=v[(k+1)%3];if((A.y-c)*(B.y-c)<0){const t=(c-A.y)/(B.y-A.y);P2.push(A.x+(B.x-A.x)*t,A.z+(B.z-A.z)*t)}}if(P2.length>=4)line(P2[0],P2[1],P2[2],P2[3])}}});
+ return {m,W,H,res,px0,py0:-pz1}}
+function dilate(m,W,H,r){const a=new Uint8Array(W*H),b=new Uint8Array(W*H);
+ for(let y=0;y<H;y++){let run=-1e9;for(let x=0;x<W;x++){if(m[y*W+x])run=x;a[y*W+x]=x-run<=r?1:0}run=1e9;for(let x=W-1;x>=0;x--){if(m[y*W+x])run=x;if(run-x<=r)a[y*W+x]=1}}
+ for(let x=0;x<W;x++){let run=-1e9;for(let y=0;y<H;y++){if(a[y*W+x])run=y;b[y*W+x]=y-run<=r?1:0}run=1e9;for(let y=H-1;y>=0;y--){if(a[y*W+x])run=y;if(run-y<=r)b[y*W+x]=1}}return b}
+// door openings are closed by growing the walls ~0.42 m, so each enclosed space becomes one region
+function detectRooms(sec){const {W,H,res}=sec,r=Math.max(1,Math.round(0.32/res)),d=dilate(sec.m,W,H,r),lab=new Int32Array(W*H),q=new Int32Array(W*H);let id=0;
+ const fill=(s,val)=>{let h=0,t=0;q[t++]=s;lab[s]=val;let cnt=0,x0=W,x1=0,y0=H,y1=0;while(h<t){const p=q[h++],x=p%W,y=(p/W)|0;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  if(x>0&&!d[p-1]&&!lab[p-1]){lab[p-1]=val;q[t++]=p-1}if(x<W-1&&!d[p+1]&&!lab[p+1]){lab[p+1]=val;q[t++]=p+1}if(y>0&&!d[p-W]&&!lab[p-W]){lab[p-W]=val;q[t++]=p-W}if(y<H-1&&!d[p+W]&&!lab[p+W]){lab[p+W]=val;q[t++]=p+W}}return {cnt,x0,x1,y0,y1}};
+ for(let x=0;x<W;x++)for(const y of [0,H-1]){const p=y*W+x;if(!d[p]&&!lab[p])fill(p,-1)}for(let y=0;y<H;y++)for(const x of [0,W-1]){const p=y*W+x;if(!d[p]&&!lab[p])fill(p,-1)}
+ const rooms=[],g=r*res+0.06;for(let p=0;p<W*H;p++)if(!d[p]&&!lab[p]){const R2=fill(p,++id),area=R2.cnt*res*res;if(area<0.8)continue;
+  rooms.push({k:rooms.length+1,x:sec.px0+R2.x0*res-g,X:sec.px0+(R2.x1+1)*res+g,y:sec.py0+R2.y0*res-g,Y:sec.py0+(R2.y1+1)*res+g,lab:id})}
+ rooms.forEach(o=>{o.area=(o.X-o.x)*(o.Y-o.y)});sec.lab=lab;return rooms}
+function guessTypes(rooms,lv){const s=[...rooms].sort((a,b)=>b.area-a.area);
+ rooms.forEach(r=>{const w=r.X-r.x,d=r.Y-r.y,a=w*d,asp=Math.max(w,d)/Math.min(w,d);r.type=a<2.6?'closet':(asp>2.6&&Math.min(w,d)<2.2)?'hall':a<7?'bathroom':lv<0?(a<12?'mechanical':'family'):lv>0?(a<26?'bedroom':'family'):(a<14?'office':'living')});
+ if(lv===0){const big=s.filter(r=>r.type==='living');if(big[1])big[1].type='kitchen';if(big[2])big[2].type='dining'}
+ if(lv<0&&!rooms.some(r=>r.type==='mechanical')){const sm=[...s].reverse().find(r=>r.type!=='closet'&&r.type!=='hall');if(sm)sm.type='mechanical'}
+ const cnt={},tot={},nameOf=r=>({bedroom:'Bedroom',bathroom:'Bathroom',closet:'Closet',hall:'Hall',living:'Living room',kitchen:'Kitchen',dining:'Dining',office:'Office',family:lv<0?'Rec room':'Family room',mechanical:'Mechanical room'}[r.type]||'Room');
+ rooms.forEach(r=>{const b=nameOf(r);tot[b]=(tot[b]||0)+1});rooms.forEach(r=>{const b=nameOf(r);cnt[b]=(cnt[b]||0)+1;r.name=tot[b]>1?b+' '+cnt[b]:b})}
+function drawSection(sec,rooms,title){const {W,H,m,res}=sec,s=Math.min(1,1100/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s)+28;const g=c.getContext('2d');
+ const img=g.createImageData(W,H),pal=['#d6e6f7','#e6f2d6','#f7e9d0','#d0ecf0','#ecdff4','#f4dcd6','#eeeeee'];const col=rooms.map((r,i)=>pal[i%pal.length]);const map=new Map(rooms.map((r,i)=>[r.lab,i]));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x,o=((H-1-y)*W+x)*4;let rgb=[255,255,255];if(m[p])rgb=[34,38,42];else{const i=map.get(sec.lab[p]);if(i!==undefined){const h=col[i];rgb=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}}img.data.set([...rgb,255],o)}
+ const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').putImageData(img,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(t,0,28,c.width,c.height-28);
+ g.fillStyle='#111';g.font='600 15px Inter,sans-serif';g.fillText(title+'  ·  1 m = '+Math.round(s/res)+' px',8,19);g.textAlign='center';g.font='700 14px Inter,sans-serif';
+ rooms.forEach(r=>{const cx=((r.x+r.X)/2-sec.px0)/res*s,cy=28+(H-((r.y+r.Y)/2-sec.py0)/res)*s;g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,12,0,7);g.fill();g.fillStyle='#111';g.fillText(String(r.k),cx,cy+5)});return c}
+async function buildFromModel(){if(BUSY||!BP.model)return;const note=$('bp-note'),Mo=BP.model;note.className='mnote';note.textContent='';BUSY=true;$('bp-go').disabled=true;
+ const st=[['run','Reading the 3D model'],['','Finding floors and rooms'],['','Naming the rooms'],['','Building the twin with your model'],['','Running all six tests']];steps(st);
+ try{if(!renderer)throw {message:'3D graphics are not available in this browser.'};const obj=await parse3D(Mo.file);let tri=0;obj.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)tri+=o.geometry.attributes.position.count/3});
+  if(!tri)throw {message:'No geometry was found in this file.'};const PM=prepModel(obj,Mo.up==='z',Mo.unit);st[0][0]='ok';st[0][2]=Math.round(tri).toLocaleString()+' triangles';st[1][0]='run';steps(st);await sleep(30);
+  const bb=buildingBox(PM.inner),floors=findFloors(PM.inner,bb);let lv=floors.length===1?[0]:floors.length===2?[0,1]:[-1,0,1];if(Mo.low==='basement')lv=[-1,0,1].slice(0,floors.length);
+  const secs=floors.map((y,i)=>sectionCut(PM.inner,bb,y,floors[i+1]??bb.max.y)),per=secs.map((s,i)=>{const rs=detectRooms(s);guessTypes(rs,lv[i]);return rs});const nR=per.reduce((a,r)=>a+r.length,0);
+  if(nR<2)throw {message:'Could not find enclosed rooms. Check the up axis and units, or use a model with interior walls.'};
+  const pics=secs.map((s,i)=>drawSection(s,per[i],LVNAME[lv[i]]+' plan cut from the model'));st[1][0]='ok';st[1][2]=floors.length+(floors.length>1?' floors · ':' floor · ')+nR+' spaces';st[2][0]='run';steps(st);
+  const warnings=[];let named=false,doors=[],nm='';
+  const sample=await Promise.race([getCap('sample'),sleep(8000).then(()=>null)]);let lim=null;if(sample)try{lim=await sample.limits()}catch(_){}
+  if(sample&&(!lim||lim.images)){try{const blobs=await Promise.all(pics.map(c=>new Promise(r=>c.toBlob(r,'image/png'))));
+    const list=per.map((rs,i)=>`${LVNAME[lv[i]]}: `+rs.map(r=>`#${r.k} ${(r.X-r.x).toFixed(1)} x ${(r.Y-r.y).toFixed(1)} m`).join(', ')).join('\n');
+    const res=await sample(`These images are plan cuts through a 3D house model, one per floor, seen from above with north at the top. Dark = walls. Numbered coloured regions are spaces found automatically; furniture shapes may show what each room is.\n${list}\nReturn ONLY one JSON object, no prose: {"name":string,"levels":[{"rooms":[{"id":number,"name":string,"type":string}],"doors":[{"a":number,"b":number|"outside","kind":"door"|"open"|"exterior"}]}],"warnings":[string]}\nOne entry in levels per image, in order. type is one of: ${RTYPES.join(', ')}. Give every room a short unique name such as "Kitchen" or "Bedroom 2". In doors, list openings you can see between regions and doors to the outside.`,
+     {images:blobs,modelTier:'complex',onText:({text})=>{const t2=text&&!/^Thinking/.test(text)?'writing':'thinking';if(st[2][2]!==t2){st[2][2]=t2;steps(st)}}});
+    const j=parseJSON(res&&res.text);if(j&&Array.isArray(j.levels)){j.levels.forEach((L,i)=>{const rs=per[i];if(!rs)return;(L.rooms||[]).forEach(x=>{const r=rs.find(o=>o.k===+x.id);if(r){if(RTYPES.includes(x.type))r.type=x.type;if(x.name)r.name=String(x.name).slice(0,40)}});
+      doors[i]=(L.doors||[]).map(d=>({a:+d.a,b:d.b==='outside'?'outside':+d.b,kind:d.kind}))});named=true;nm=j.name||'';(j.warnings||[]).forEach(w=>warnings.push(String(w)))}}catch(e){if(e&&e.code==='rate_limited')warnings.push('Claude was busy, so room types were guessed.')}}
+  if(!named)warnings.push('Room names and types were guessed from size and shape. Upload in the Claude-hosted twin to have Claude name them.');
+  st[2][0]='ok';st[2][2]=named?'named by Claude':'guessed from size';st[3][0]='run';steps(st);await sleep(30);
+  const floor0=floors[lv.indexOf(0)]??floors[0],js={name:nm,north_deg:0,confidence:named?0.8:0.5,warnings,levels:per.map((rs,i)=>{const seen={},y=floors[i]-floor0,top=floors[i+1]!==undefined?floors[i+1]-floor0-0.3:Math.min(bb.max.y-floor0-0.3,y+3.1);
+   rs.forEach(r=>{let n=r.name;if(seen[n])n+=' '+r.k;seen[n]=1;r.uname=n});const byK=k=>{const r=rs.find(o=>o.k===k);return r?r.uname:null};
+   return {level:lv[i],rooms:rs.map(r=>({name:r.uname,type:r.type,x:r.x,y:r.y,w:r.X-r.x,d:r.Y-r.y,z:[y,Math.max(y+2.2,top)]})),
+    doors:(doors[i]||[]).map(d=>({a:byK(d.a),b:d.b==='outside'?'outside':byK(d.b),kind:d.kind})).filter(d=>d.a&&d.b)}})};
+  const prj=normalizeProject(js,{name:$('bp-name').value.trim()||nm||Mo.file.name.replace(/\.[^.]+$/,''),src:'3D model: '+Mo.file.name,thumbs:pics.map(c=>c.toDataURL('image/jpeg',0.8))});
+  prj.model={root:PM.root,inner:PM.inner,floor0};loadProject(prj);st[3][0]='ok';st[4][0]='run';steps(st);await sleep(300);st[4][0]='ok';steps(st);await sleep(400);BUSY=false;runAllTests()}
+ catch(e){BUSY=false;console.warn(e);const i=st.findIndex(s=>s[0]==='run');if(i>=0)st[i][0]='err';steps(st);note.className='mnote err';note.textContent=(e&&e.message)||'Something went wrong reading the model.';$('bp-go').disabled=false}}
 
 /* ---- run all tests ---- */
 async function runAllTests(){if(BUSY)return;BUSY=true;
