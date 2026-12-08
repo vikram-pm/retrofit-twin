@@ -1,6 +1,6 @@
 # Retrofit Twin · Home Safety Digital Twin
 
-**Live:** https://vikram-pm.github.io/retrofit-twin/
+**Live:** https://vikram-pm.github.io/retrofit-twin/ · **Demo video (56 s):** [media/retrofit-twin-demo.mp4](media/retrofit-twin-demo.mp4)
 
 A browser-based digital twin of a Toronto home. It stress-tests the house against rain, wind, snow, summer sun and a fire in any room, maps its electrical, water and gas lines against Canadian codes, and ranks the fixes that make it safer. Every suggestion is tested in the twin before it is shown.
 
@@ -10,24 +10,30 @@ A browser-based digital twin of a Toronto home. It stress-tests the house agains
 
 - **Six tests, one score.** Rain and basement flooding, wind pressure and roof uplift, roof snow load and vent clearance, solar heat gain, room-by-room fire spread and escape time, and utilities. Each test checks the house against the Ontario Building Code, the Ontario Fire Code, CSA C22.1 and CSA B149.1.
 - **AI suggestions you can trust.** Each fix (sump pump, backwater valve, sprinklers, heat pump, triple glazing and more) is applied in the twin, the scenario is re-run, and the fixes are ranked by the safety they add. Toronto subsidies are tagged.
+- **Upgrade planner.** Eleven upgrades with typical Toronto costs, Ontario Home Renovation Savings rebates, the Toronto basement flooding subsidy, energy savings and CO₂. Finance with cash, Toronto HELP (2026 fixed rates) or a bank loan, and see the monthly payment against monthly savings. Solar panels appear on the roof, and the plan is added to the PDF report.
 - **Any blueprint or 3D model.** Upload a PDF floor plan, or a 3D model in GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF, USDZ or 3DS format.
   - **PDF plans:** Claude reads the rooms, sizes, doors, windows and north arrow, then rebuilds the house in 3D. This works in the Claude-hosted version; on GitHub Pages, try the built-in example plan.
   - **3D models:** the model is cut through on each floor to find its floors and enclosed rooms automatically, then shown in the twin. Claude names the rooms where it's available; otherwise types are guessed from room size and shape.
   - All six tests then run on the uploaded house.
-- **AI assistant: talk to your building.** Type or speak a question or an instruction, such as "start a kitchen fire at night", "is the basement safe in a 100 mm storm?" or "what should I fix first?". The assistant reads the twin's rooms, checks and scores, drives the 3D scene, and can read its answers aloud. With Claude it uses tools to control every part of the twin; on GitHub Pages it understands plain commands.
+- **AI assistant: talk to your building.** Type or speak a question or an instruction, such as "start a kitchen fire at night", "is the basement safe in a 100 mm storm?" or "what should I fix first?". The assistant reads the twin's rooms, checks and scores, drives the 3D scene, suggests alternative materials for each issue (best pick, fit, cost and lifespan), and can read its answers aloud. With Claude it uses tools to control every part of the twin; on GitHub Pages it understands plain commands.
 - **Day, dusk and night.** Photographic skies (Poly Haven, CC0) light the scene. At night, rooms, windows and street lamps light up.
 - **PDF report.** One click produces a 10–12 page report: scores, floor plans, a 3D snapshot and checks for every test, tested suggestions, and methods with code references.
+- **Guided tour and shortcuts.** A six-step tour on first visit; keys 1–6 switch hazards, T cycles the time of day, P opens the planner, R runs all tests, / asks the twin, ? lists them all.
 - **Cinematic 3D.** The sample house is the furnished Blender model, exported from the OpenUSD twin. The 3D view adds ambient occlusion, a film grade, a cinematic camera, a compass and a live scale bar.
 
 | All six tests | Rain | Snow |
 |---|---|---|
 | ![All tests](media/all-tests.jpg) | ![Rain](media/rain.jpg) | ![Snow](media/snow.jpg) |
 
-| Blueprint-built twin | Cinematic camera | Wind |
+| Upgrade plan | Ask the twin: materials | Wind |
 |---|---|---|
-| ![Blueprint twin](media/blueprint-fire.jpg) | ![Cinematic](media/cinematic.jpg) | ![Wind](media/wind.jpg) |
+| ![Upgrade plan](media/upgrade-plan.jpg) | ![Materials](media/ask-materials.jpg) | ![Wind](media/wind.jpg) |
 
-**Showcase film:** [60-second walkthrough of the twin](media/retrofit-twin-film.mp4). It covers the walkthrough, a drone orbit, the before/after upgrade reveal and day to night.
+| Blueprint-built twin | Cinematic camera |  |
+|---|---|---|
+| ![Blueprint twin](media/blueprint-fire.jpg) | ![Cinematic](media/cinematic.jpg) |  |
+
+**Showcase film:** [60-second Blender walkthrough of the house](media/retrofit-twin-film.mp4). It covers the walkthrough, a drone orbit, the before/after upgrade reveal and day to night.
 
 ## The product view
 

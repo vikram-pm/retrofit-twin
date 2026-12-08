@@ -287,6 +287,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
 </style><div class="app" id="app">
 <div class="stage" id="stage">
   <div class="hud" id="hud"></div>
+  <div id="coach" class="coach glass" hidden role="dialog" aria-label="Guided tour"></div>
   <div id="load" class="glass" hidden><span id="load-t"></span><i><b id="load-b"></b></i></div>
   <div class="lbox t"></div><div class="lbox b"></div><div id="cine-fade"></div><div id="cine-cap"></div>
   <div class="pvbar glass" id="pvbar" hidden role="status"><span class="pv-dot"></span><div><b id="pv-t"></b><small id="pv-s"></small></div><button class="ghost" id="pv-cancel">Cancel</button><button class="cta" id="pv-keep">Keep fix</button></div>
@@ -303,6 +304,8 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
     <div class="menu glass" role="menu">
      <button id="btn-up" role="menuitem"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Upload blueprint or 3D model</button>
      <button id="btn-pdf" role="menuitem"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>Download PDF report</button>
+     <button id="btn-guide" role="menuitem"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>Take the guided tour</button>
+     <button id="btn-keys" role="menuitem"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Keyboard shortcuts</button>
      <button id="btn-tour" role="menuitem"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Play scenario tour</button>
      <p class="codes">Checks against the Ontario Building Code, Ontario Fire Code, CSA C22.1 and CSA B149.1. Built from an OpenUSD twin.</p>
     </div></details>
@@ -520,7 +523,7 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 .up em{font-style:normal;font-size:12px;color:#9be15d;white-space:nowrap}
 .fin2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fin2 label{display:grid;gap:4px;font-size:12px;color:var(--mute)}.fin2 .fixed{display:flex;align-items:center;min-height:40px;font-size:15px;color:var(--ink)}
 .pl-act{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-12px;padding:10px 0 12px;background:linear-gradient(transparent,rgba(17,19,22,.95) 30%)}.pl-act button{flex:1;min-height:40px;border-radius:11px;font-size:14px}
-.plan-sum .kpi b.gain{color:#9be15d}
+.plan-sum .kpi b.kup{color:#9be15d}
 .plan-ai{background:rgba(255,255,255,.04);border:1px solid var(--gb);border-radius:14px;padding:14px}
 .pa-h{font-weight:600;font-size:15px;margin-bottom:6px}.plan-ai p{margin:0 0 10px;font-size:13.5px;color:#c9d0d6;line-height:1.5}
 .pa-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:10px}.pa-t td{padding:5px 0;border-top:1px solid var(--gb);color:#c9d0d6}.pa-t td:nth-child(n+2){text-align:right;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
@@ -543,6 +546,16 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 .msg .mat p,.msg .mat small{background:none!important;border:0!important;padding:0!important;border-radius:0!important;max-width:none!important;box-shadow:none!important}
 .msg .mat{max-width:100%}
 .has-chat #chat-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.has-chat #chat-chips button{flex:none}
+
+.app:not(.planning) .plan-sum,.app:not(.planning) .plan-ai,.app:not(.planning) #planner{display:none!important}
+
+/* guided tour */
+.coach{position:fixed;z-index:60;width:300px;padding:16px;border-radius:16px;background:rgba(20,22,25,.92);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.coach b{display:block;font-size:16px;font-weight:600;margin:2px 0 6px}.coach p{margin:0 0 14px;font-size:13.5px;color:#c9d0d6;line-height:1.5}
+.co-step{font-size:11.5px;color:#9be15d;letter-spacing:.04em}.co-act{display:flex;gap:8px;justify-content:flex-end}.co-act button{min-height:38px;border-radius:10px;padding:0 14px;font-size:13.5px}
+.coach-on{outline:2px solid #9be15d!important;outline-offset:3px;transition:outline-color .2s}
+.keys{width:100%;border-collapse:collapse;margin-top:10px}.keys td{padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:#c9d0d6}.keys td:first-child{width:90px}
+kbd{display:inline-block;min-width:22px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font:500 12.5px/1.2 Inter,system-ui,sans-serif;color:#eef1f3;text-align:center}
 </style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mbox"><button class="mx" id="m-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="m-body"></div></div></div>
 <script type="importmap">
@@ -1865,7 +1878,7 @@ function localCommand(q){const s=q.toLowerCase(),T=(n,a)=>TOOLS.find(t=>t.name==
   if(/x-?ray/.test(s))T('set_display',{mode:'xray'});else if(/realistic/.test(s))T('set_display',{mode:'realistic'});
   let sc=/fire|burn|smoke/.test(s)?'fire':/rain|storm|flood/.test(s)?'rain':/snow/.test(s)?'snow':/wind/.test(s)?'wind':/\bsun\b|heat|hot/.test(s)?'sun':/gas|electric|water|util|pipe/.test(s)?'utilities':null;
   const room=ROOMS.slice().sort((a,b)=>b.n.length-a.n.length).find(r=>s.includes(r.n.toLowerCase())||s.includes(r.n.toLowerCase().split(' ')[0]));
-  if(sc==='fire'&&room){T('set_conditions',{fire_room:room.id});T('set_view',{room:room.id});out.push(`Fire started in the ${room.n.toLowerCase()}.`)}else if(sc)T('set_scenario',{scenario:sc});else if(room){T('set_view',{room:room.id});out.push(`Showing the ${room.n.toLowerCase()}.`)}
+  if(sc==='fire'&&room){T('set_scenario',{scenario:'fire'});T('set_conditions',{fire_room:room.id});T('set_view',{room:room.id});out.push(`Fire started in the ${room.n.toLowerCase()}.`)}else if(sc)T('set_scenario',{scenario:sc});else if(room){T('set_view',{room:room.id});out.push(`Showing the ${room.n.toLowerCase()}.`)}
   const mm=num(/(\d+)\s*mm/),kmh=num(/(\d+)\s*km/),cm=num(/(\d+)\s*cm/);if(mm!=null)T('set_conditions',{rain_mm_per_h:mm});if(kmh!=null)T('set_conditions',{wind_kmh:kmh});if(cm!=null)T('set_conditions',{snow_cm:cm});
   if(/sprinkler/.test(s))T('set_conditions',{sprinklers:!/no |without|remove/.test(s)});if(/close.*door|doors closed/.test(s))T('set_conditions',{doors_closed:true});
   if(/top view|from above|plan view/.test(s))T('set_view',{view:'top'});if(/street|front view/.test(s))T('set_view',{view:'front'});if(/cinematic|film/.test(s))T('set_display',{cinematic_camera:true});
@@ -1904,7 +1917,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PREVIEW&&$('modal')
 // Prices and climate are editable examples; rebates and loan terms as published in late 2026 (see Method page)
 const PRICE={gas:0.42,elec:0.16,solarCredit:0.11,gasFixed:300,hdd:3520,gasKg:1.89,gridKg:0.04};
 const HELP_RATE={5:3.83,10:4.43,15:4.85,20:5.12};
-function openings(){return Math.max(8,Math.round(WIN.reduce((a,w)=>a+w[2],0)/2.2))}
+function openings(){return Math.min(30,Math.max(8,Math.round(WIN.reduce((a,w)=>a+w[2],0)/2.2)))}
 const UPG=[
  {id:'sump',g:'safety',t:'Sump pump with battery backup',cost:()=>[3000,5000],reb:c=>Math.min(0.8*c,2250)+300,rebT:'Toronto flood subsidy: 80% up to $2,250 + $300 backup',set:s=>{s.rain.sump=true}},
  {id:'bwv',g:'safety',t:'Backwater valve',cost:()=>[2000,3500],reb:c=>Math.min(0.8*c,1600),rebT:'Toronto flood subsidy: 80% up to $1,600',set:s=>{s.rain.bwv=true}},
@@ -1950,7 +1963,7 @@ function renderPlanner(){if(!PLAN.on)return;const M=PLAN.marg,r=evalPlan(PLAN.se
  const sv=r.save,mo=sv/12;
  $('plan-sum').innerHTML=`<div class="kpi"><b>${money(r.net)}</b><span>net cost after ${money(r.reb)} rebates</span></div><div class="kpi"><b>${money(sv)}<small>/yr</small></b><span>energy saving</span></div>
   ${PLAN.fin==='cash'?`<div class="kpi"><b>${isFinite(r.payback)?r.payback.toFixed(1)+'<small> yrs</small>':'n/a'}</b><span>simple payback</span></div>`:`<div class="kpi"><b>${money(r.pay)}<small>/mo</small></b><span>loan vs ${money(mo)}/mo saved</span></div>`}
-  <div class="kpi"><b class="${r.h1>r.h0?'gain':''}">${r.h0} → ${r.h1}</b><span>whole-home safety</span></div><div class="kpi"><b>${r.co2>0?'−':''}${Math.abs(r.co2).toFixed(1)}<small> t/yr</small></b><span>CO₂</span></div>`;
+  <div class="kpi"><b class="${r.h1>r.h0?'kup':''}">${r.h0} → ${r.h1}</b><span>whole-home safety</span></div><div class="kpi"><b>${r.co2>0?'−':''}${Math.abs(r.co2).toFixed(1)}<small> t/yr</small></b><span>CO₂</span></div>`;
  const net=mo-r.pay;
  $('plan-ai').innerHTML=`<div class="pa-h">Plan for your lender</div>
   <p>${PLAN.sel.size?`${PLAN.sel.size} upgrade${PLAN.sel.size>1?'s':''} for ${money(r.cost)}, less ${money(r.reb)} in rebates. ${PLAN.fin==='cash'?`Paid in cash, the energy savings repay it in ${isFinite(r.payback)?r.payback.toFixed(1)+' years':'no fixed time'}.`:`Financed ${PLAN.fin==='help'?'through Toronto HELP':'with a bank loan'} at ${r.rate}% over ${PLAN.term} years: ${money(r.pay)} a month against ${money(mo)} a month in energy savings, so cash flow is ${net>=0?'positive by '+money(net):'negative by '+money(-net)} a month.`} Whole-home safety goes from ${r.h0} to ${r.h1}.`:'Pick upgrades on the left, or start from Best value.'}</p>
@@ -2041,6 +2054,35 @@ TOOLS.push({name:'suggest_materials',description:'Alternative materials and prod
 function matCards(cs){return (cs||[]).map(c=>`<div class="mat"><div class="mat-h"><i class="st ${c.s}"></i><b>${esc(c.issue)}</b><span>${c.s==='bad'?'Fails':c.s==='warn'?'Check':'Passes'}</span></div>${c.detail?`<p class="mat-d">${esc(c.detail)}</p>`:''}
  ${c.opts.map(o=>`<div class="mo ${o.best?'best':''}"><div class="mo-t"><b>${esc(o.n)}</b>${o.best?'<em>Best pick</em>':''}</div><p>${esc(o.why)}</p>
   <div class="mo-m"><span class="fit" aria-label="Fit ${o.fit} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.fit?'on':''}"></i>`).join('')}</span><span>${o.cost}</span><span>${o.life} yrs</span></div>${o.note?`<small>${esc(o.note)}</small>`:''}</div>`).join('')}</div>`).join('')}
+
+/* ================= first-run tour and keyboard shortcuts ================= */
+const TOUR=[['tabs','Pick a hazard','Rain, wind, snow, sun heat, fire or utilities. Each runs on the 3D house and gets a score out of 100.'],
+ ['rail','Change the conditions','Set rainfall, snow depth, wind speed or where a fire starts. The twin re-runs as you go.'],
+ ['results','Read the results','The numbers that matter for this hazard, updated live under the house.'],
+ ['rail-adv','See tested fixes','Every fix is re-run in the twin before it is shown. Preview it in 3D, then keep it or cancel.'],
+ ['btn-plan','Plan upgrades','Costs, Ontario rebates, Toronto HELP financing and the safety gain for a bundle of upgrades.'],
+ ['at-chat','Ask the twin','Type or speak: "start a kitchen fire at night" or "best materials for heavy snow".']];
+let TI=-1;
+function tourEl(k){return k==='rail-adv'?document.querySelector('.advisor'):$(k)}
+function showTour(i){TI=i;const pop=$('coach');if(i<0||i>=TOUR.length){pop.hidden=true;document.querySelectorAll('.coach-on').forEach(e=>e.classList.remove('coach-on'));TI=-1;try{localStorage.setItem('rt_tour','1')}catch(_){}return}
+ const [k,t,p]=TOUR[i],el=tourEl(k);document.querySelectorAll('.coach-on').forEach(e=>e.classList.remove('coach-on'));if(el)el.classList.add('coach-on');
+ pop.innerHTML=`<div class="co-step">${i+1} of ${TOUR.length}</div><b>${t}</b><p>${p}</p><div class="co-act"><button class="ghost" data-co="skip">${i===TOUR.length-1?'Close':'Skip tour'}</button><button class="cta" data-co="next">${i===TOUR.length-1?'Start exploring':'Next'}</button></div>`;
+ pop.hidden=false;const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,right:innerWidth/2,bottom:innerHeight/2,width:0,height:0},pw=300,ph=pop.offsetHeight||170;
+ let x,y;if(r.right+pw+16<innerWidth&&r.height>200){x=r.right+12;y=r.top+12}else if(r.left-pw-16>0&&r.height>200){x=r.left-pw-12;y=r.top+12}else if(r.bottom+ph+16<innerHeight){x=r.left+r.width/2-pw/2;y=r.bottom+12}else{x=r.left+r.width/2-pw/2;y=r.top-ph-12}
+ pop.style.left=Math.max(12,Math.min(innerWidth-pw-12,x))+'px';pop.style.top=Math.max(12,Math.min(innerHeight-ph-12,y))+'px';pop.querySelector('[data-co=next]').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b)return;b.dataset.co==='next'?showTour(TI+1):showTour(-1)});
+$('btn-guide').onclick=()=>{document.querySelector('details.more').open=false;showTour(0)};
+(function autoTour(){let seen=false;try{seen=!!localStorage.getItem('rt_tour')}catch(_){}if(seen||matchMedia('(max-width:900px)').matches)return;
+ let n=0;const w=setInterval(()=>{n++;if(($('load').hidden&&n>6)||n>40){clearInterval(w);if($('modal').hidden&&TI<0)showTour(0)}},250)})();
+const KEYS=[['1 – 6','Rain, wind, snow, sun heat, fire, utilities'],['T','Cycle auto, day, dusk and night'],['P','Open or close the upgrade planner'],['R','Run all six tests'],['C','Cinematic camera'],['/','Ask the twin'],['?','Show these shortcuts'],['Esc','Close, cancel a preview, leave cinematic']];
+function showKeys(){openModal(`<h2 id="m-title">Keyboard shortcuts</h2><table class="keys">${KEYS.map(([k,d])=>`<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</table>`)}
+$('btn-keys').onclick=()=>{document.querySelector('details.more').open=false;showKeys()};
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+ if(e.key==='Escape'&&TI>=0){showTour(-1);return}if(!$('modal').hidden||TI>=0)return;const k=e.key;
+ if(/^[1-6]$/.test(k)){if(PLAN.on)setPlanMode(false);setTab(TABS[+k-1][0]);e.preventDefault()}
+ else if(k==='t'||k==='T'){const o=['auto','day','dusk','night'],n=o[(o.indexOf(S.tod)+1)%4];const b=document.querySelector(`[data-tod=${n}]`);if(b)b.click()}
+ else if(k==='p'||k==='P')setPlanMode(!PLAN.on);else if(k==='r'||k==='R')runAllTests();else if(k==='c'||k==='C')toggleCine(!CINE.on);
+ else if(k==='/'){e.preventDefault();setPane('chat');$('chat-text').focus()}else if(k==='?')showKeys()});
 
 resize();renderInputs();loadProject(SAMPLE);requestAnimationFrame(frame);if(renderer){if(S.glb)loadGLB();loadHDR('day');loadHDR('dusk');loadHDR('night')}
 }
