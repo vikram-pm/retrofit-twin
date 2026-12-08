@@ -297,6 +297,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
    <div class="proj" id="proj" title="Current twin"><div><span id="proj-name">Sample house</span><small>Home Safety Twin · Toronto</small></div><button id="btn-sample" hidden>Sample house</button></div></div>
   <div class="tabs" role="tablist" id="tabs" aria-label="Scenario"></div>
   <div class="bar-r"><div class="tod" role="group" aria-label="Lighting"><button data-tod="auto" aria-pressed="true" title="Each scenario's own time of day">Auto</button><button data-tod="day" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Day</button><button data-tod="dusk" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0"/><path d="M12 6v3"/></svg>Dusk</button><button data-tod="night" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Night</button></div>
+   <button class="ghost plan-btn" id="btn-plan" aria-pressed="false" title="Plan upgrades with costs, rebates and financing"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/><path d="M12 3v2"/></svg>Upgrade plan</button>
    <button class="cta" id="btn-run"><svg class="i" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Run tests</button>
    <details class="more"><summary aria-label="More actions" title="More"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></summary>
     <div class="menu glass" role="menu">
@@ -308,6 +309,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
   </div>
 </header>
 <aside class="insp glass" id="rail" aria-label="Scenario inputs">
+  <div id="planner"></div>
   <h2 id="scn-title">Scenario</h2>
   <div class="in" id="hazard-inputs"></div>
   <details class="disp"><summary><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>View and display</summary><div class="in">
@@ -345,6 +347,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
         <button id="z-out" title="Zoom out" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
         <button id="fs" title="Full screen" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <section class="results glass" id="results" aria-label="Results">
+  <div class="kpis plan-sum" id="plan-sum"></div>
   <div class="res-top"><div class="res-k"><div class="res-h" id="kpi-title">Results</div><div class="kpis" id="kpis"></div></div>
    <div class="legend"><div class="res-h" id="ctl-title">Legend</div><div class="ramp" id="ramp"></div><div class="ticks" id="ticks"></div><div id="ctl" hidden></div></div></div>
   <div class="transport" id="transport" hidden>
@@ -369,6 +372,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
   <div class="adv-top"><svg class="ring" id="ring" viewBox="0 0 100 100" role="img" aria-label="Scenario safety score"></svg><div id="sb"></div></div>
   <div class="atabs" role="tablist"><button role="tab" id="at-sg" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Insights</button><button role="tab" id="at-chat" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask the twin</button></div>
   <div id="pane-sg">
+   <div class="plan-ai" id="plan-ai"></div>
    <div class="sg-list" id="sg"></div>
    <details class="ckd"><summary><span>Code and safety checks</span><span class="cnt" id="cnt"></span></summary><div id="ck"></div></details>
    <p class="adv-sub" id="adv-sub">Each fix is tested by re-running this scenario in the twin, then ranked by the safety it adds.</p>
@@ -498,6 +502,31 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 .apply.pv{border-color:rgba(255,255,255,.22);color:#dfe4e8;margin-left:auto}.apply.pv+.apply{margin-left:0}
 .sg.previewing{border-color:#3fa9ff;box-shadow:0 0 0 1px #3fa9ff inset}
 @media(max-width:900px){.pvbar{top:12px}}
+
+/* upgrade planner mode */
+.plan-btn{min-height:40px;border-radius:11px;background:rgba(255,255,255,.06);border:0;padding:8px 14px}
+.plan-btn[aria-pressed=true]{background:#1f2a12;color:#c7f08a;box-shadow:inset 0 0 0 1px rgba(155,225,93,.45)}
+#planner,.plan-sum,.plan-ai{display:none}
+.planning #planner{display:block}.planning #scn-title,.planning #hazard-inputs,.planning .disp,.planning .limits{display:none}
+.planning .plan-sum{display:flex;flex-wrap:wrap;gap:22px}.planning .res-top,.planning .results .transport{display:none!important}
+.planning .plan-ai{display:block}.planning #sg,.planning .ckd,.planning .adv-sub{display:none}
+.planning .insp{max-height:calc(100% - 84px - 212px)}
+#planner h2{margin:0;font-size:17px;font-weight:600}.pl-sub{margin:4px 0 8px;font-size:13px;color:var(--mute)}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;border:1px solid transparent;cursor:pointer;margin:2px -4px}
+.up:hover{background:rgba(255,255,255,.04)}.up.on{background:rgba(155,225,93,.07);border-color:rgba(155,225,93,.28)}
+.up input{appearance:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #4a535b;display:grid;place-items:center;margin:0;cursor:pointer}
+.up input:checked{background:var(--lime);border-color:var(--lime)}.up input:checked::after{content:"";width:5px;height:10px;border:solid #0b0d06;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.up-t{display:grid;line-height:1.3}.up-t b{font-size:14px;font-weight:500}.up-t small{font-size:11.5px;color:var(--mute)}
+.up em{font-style:normal;font-size:12px;color:#9be15d;white-space:nowrap}
+.fin2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fin2 label{display:grid;gap:4px;font-size:12px;color:var(--mute)}.fin2 .fixed{display:flex;align-items:center;min-height:40px;font-size:15px;color:var(--ink)}
+.pl-act{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-12px;padding:10px 0 12px;background:linear-gradient(transparent,rgba(17,19,22,.95) 30%)}.pl-act button{flex:1;min-height:40px;border-radius:11px;font-size:14px}
+.plan-sum .kpi b.gain{color:#9be15d}
+.plan-ai{background:rgba(255,255,255,.04);border:1px solid var(--gb);border-radius:14px;padding:14px}
+.pa-h{font-weight:600;font-size:15px;margin-bottom:6px}.plan-ai p{margin:0 0 10px;font-size:13.5px;color:#c9d0d6;line-height:1.5}
+.pa-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:10px}.pa-t td{padding:5px 0;border-top:1px solid var(--gb);color:#c9d0d6}.pa-t td:nth-child(n+2){text-align:right;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+.pa-t .rb{color:#9be15d}.pa-t .tot td{font-weight:600;color:var(--ink)}
+.pa-n{font-size:11.5px!important;color:var(--mute)!important}
+@media(max-width:1280px){.plan-btn{font-size:0;gap:0;padding:8px 10px}}
 </style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mbox"><button class="mx" id="m-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="m-body"></div></div></div>
 <script type="importmap">
@@ -561,7 +590,7 @@ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
 const S={tab:'fire',view:'orbit',floor:'all',room:'kitchen',render:true,xray:true,glb:true,tod:'auto',cine:!matchMedia('(max-width:760px)').matches,sensors:true,pipes:false,era:'2026',planLv:0,speed:4,play:true,
  rain:{mm:60,sump:true,bwv:false,ds:true},wind:{kmh:90,dir:225,q:0.44},snow:{cm:45,rho:250,design:1.4,vent:60,hpBase:35},
  sun:{month:7,hour:15,triple:false,insul:false},fire:{room:'kitchen',t:120,doors:false,spr:false},
- util:{elec:true,water:true,gas:true,heat:'gas',allElec:false,ev:true}};
+ util:{elec:true,water:true,gas:true,heat:'gas',allElec:false,ev:true,solar:false}};
 const UNDO={};
 const TABS=[['rain','Rain'],['wind','Wind'],['snow','Snow'],['sun','Sun Heat'],['fire','Fire'],['util','Utilities']];
 const TABNAME=Object.fromEntries(TABS);
@@ -1082,7 +1111,11 @@ fx.hp=box(-1.4,-0.5,7.8,9.4,-0.2,0.85,std({color:0xe7eaec,roughness:0.4}),scene,
 fx.meter=box(-0.35,-0.15,9.0,9.4,-0.1,0.5,std({color:0xffd400,emissive:0x332a00}),scene,false);
 fx.windGroup=new THREE.Group();scene.add(fx.windGroup);
 fx.fireLight=new THREE.PointLight(0xff7a2a,0,10,2);fx.fireLight.shadow.mapSize.set(512,512);fx.fireLight.shadow.bias=-0.003;fx.fireLight.shadow.camera.near=0.1;fx.fireLight.shadow.camera.far=14;scene.add(fx.fireLight);
-fx.sensors=new THREE.Group();scene.add(fx.sensors);fx.util=new THREE.Group();scene.add(fx.util);
+fx.sensors=new THREE.Group();scene.add(fx.sensors);fx.solar=new THREE.Group();scene.add(fx.solar);const PVM=new THREE.MeshPhysicalMaterial({color:0x0f1b33,metalness:0.6,roughness:0.18,clearcoat:1,clearcoatRoughness:0.05}),PVF=std({color:0xc9cdd2,metalness:0.8,roughness:0.3});
+function buildSolar(){fx.solar.clear();const [x0,x1,y0,y1,zt]=topRoof(),pw=1.75,pd=1.05,cols=Math.max(1,Math.floor((x1-x0-2.4)/(pw+0.08))),rows=Math.max(1,Math.min(3,Math.floor((y1-y0-2.4)/(pd+0.9))));let n=0;
+ for(let r=0;r<rows&&n<18;r++)for(let c=0;c<cols&&n<18;c++,n++){const g=new THREE.Group(),cx=x0+1.2+c*(pw+0.08)+pw/2,cy=y0+1.2+r*(pd+0.9)+pd/2;
+  const p=new THREE.Mesh(new THREE.BoxGeometry(pw,0.04,pd),PVM);p.castShadow=true;g.add(p);const f=new THREE.Mesh(new THREE.BoxGeometry(pw+0.04,0.03,pd+0.04),PVF);f.position.y=-0.025;g.add(f);
+  g.position.copy(P(cx,cy,zt+0.38));g.rotation.x=-0.21;fx.solar.add(g)}}fx.util=new THREE.Group();scene.add(fx.util);
 let ROOF_S=[],SNOWDZ=0;
 function buildSkins(){fx.skins.forEach(s=>{scene.remove(s);s.geometry.dispose();s.material.dispose()});fx.skins=[];const [x0,x1,y0,y1]=PRJ.house,h=PRJ.top;
  [['S',[x0-0.05,x1+0.05,y0-0.05,y0-0.03,0,h]],['N',[x0-0.05,x1+0.05,y1+0.03,y1+0.05,0,h]],['W',[x0-0.05,x0-0.03,y0-0.05,y1+0.05,0,h]],['E',[x1+0.03,x1+0.05,y0-0.05,y1+0.05,0,h]],['R',[x0-0.15,x1+0.15,y0-0.15,y1+0.15,h+0.52,h+0.54]]]
@@ -1240,7 +1273,7 @@ function sceneState(){if(!renderer)return;const t=S.tab;Object.values(L3).forEac
  fx.rain.visible=fx.splash.visible=fx.flood.visible=fx.pond.visible=rainOn;fx.snow.visible=snowOn;fx.snowRoofs.forEach(m=>m.visible=snowOn);if(fx.snowGround)fx.snowGround.visible=snowOn;
  fx.windGroup.visible=t==='wind';fx.skins.forEach(s=>s.visible=t==='wind');fx.flames.visible=fx.smoke.visible=fx.embers.visible=fx.fireLight.visible=fireOn;
  fx.vent.visible=gasFurnace();fx.hp.visible=!gasFurnace();fx.meter.visible=!S.util.allElec;fx.util.visible=t==='util'||S.pipes;if(fx.util.visible)buildUtil();
- setWet(rainOn&&S.render);fx.fireLight.castShadow=fireOn&&S.render;
+ setWet(rainOn&&S.render);fx.solar.visible=!!S.util.solar;fx.fireLight.castShadow=fireOn&&S.render;
  let el,az,L=effLook(t);if(t==='sun'){const sp=SUN_CACHE.p;el=sp.el*180/Math.PI;az=sp.az*180/Math.PI;L={turb:5,ray:1.4,exp:el>0?0.55:0.3,sun:el>0?2.6*Math.sin(Math.max(0.05,sp.el))+0.3:0.02}}else{el=L.el;az=L.az}
  const dir=setSky(el,az,L.turb,L.ray,L);sun.position.copy(dir.clone().multiplyScalar(80));sun.target.position.set(0,0,0);sun.intensity=L.sun;sun.color.set(L.moon?0x9db4ff:el<8?0xffb27a:0xfff1dc);
  const dark=S.render?(L.hdr==='night'||(t==='sun'&&el<0)?1:L.hdr==='dusk'||el<4?0.45:0):0;setNight(dark);
@@ -1381,7 +1414,7 @@ function loadProject(p){PRJ=p;ROOMS=p.rooms;LINKS=p.links;WIN=p.win;SINKS=p.sink
   fx.snowRoofs.forEach(m=>m.parent&&m.parent.remove(m));fx.snowRoofs=p.roofs.map(r=>{const m=new THREE.Mesh(UNIT,snowRoofMat);m.userData.r=r;m.castShadow=true;m.receiveShadow=true;groups.roof.add(m);return m});
   if(fx.snowGround){scene.remove(fx.snowGround);fx.snowGround.geometry.dispose()}
   {const [x0,x1,y0,y1]=p.fp,g=new THREE.ExtrudeGeometry(holeShape(140,x0-CX-0.15,x1-CX+0.15,y0-CY-0.15,y1-CY+0.15),{depth:1,bevelEnabled:false,curveSegments:48});g.rotateX(-Math.PI/2);fx.snowGround=new THREE.Mesh(g,snowMat);fx.snowGround.receiveShadow=true;scene.add(fx.snowGround)}
-  buildSkins();buildNightLights();windKey='';utilKey='';WET_ON=null}
+  buildSkins();buildNightLights();buildSolar();windKey='';utilKey='';WET_ON=null}
  S.fire.room=p.fireRoom;S.room=p.fireRoom;S.fire.t=0;S.floor='all';S.planLv=p.levels.includes(0)?0:p.levels[0];FIRE=null;SG_KEY='';for(const k in UNDO)delete UNDO[k];
  $('in-room').innerHTML=ROOMS.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('');$('in-room').value=S.room;
  const fo=[['all','All floors']];if(p.levels.includes(-1)&&p.levels.length>1)fo.push(['-1','Basement only']);if(p.levels.includes(0)&&p.levels.includes(1))fo.push(['0','Cut above main floor']);if(p.levels.includes(1))fo.push(['1','Upper floor, no roof']);
@@ -1719,6 +1752,13 @@ function buildDoc(JS,D){const doc=new JS({unit:'mm',format:'a4',compress:true}),
    S2.forEach((x,i)=>{font(8.8);const L=doc.splitTextToSize(T(x.why),CW-36),h=L.length*3.9+16;ensure(h);fill(col.soft);doc.roundedRect(M,y,CW,h-2,2,2,'F');
     font(9.5,'bold');ink(col.ink);doc.text(T(`${i+1}. ${x.t}`),M+4,y+5.5);const g=x.gain>0?`+${x.gain} pts`:`+${Math.max(0,x.gainAll)} home`;fill(col.lime);doc.roundedRect(W-M-26,y+1.8,22,5.2,2.6,2.6,'F');font(8,'bold');ink([255,255,255]);doc.text(g,W-M-15,y+5.4,{align:'center'});
     font(8.8);ink([60,66,72]);doc.text(L,M+4,y+10);const yy=y+10+L.length*3.9;font(7.8);ink(col.mute);doc.text(T(`${x.before.lab}: ${x.before.txt} -> ${x.after.txt}  ·  ${x.cost}${x.inc?' · '+x.inc:''}  ·  ${x.ref}`),M+4,yy+0.6);y+=h})}});
+ const PR=PLAN.report;if(PR&&PR.n){doc.addPage();y=18;section('Upgrade plan and green financing');
+  para(`${PR.n} upgrades for ${money(PR.cost)}, less ${money(PR.reb)} in rebates: net ${money(PR.net)}. Energy saving about ${money(PR.save)} a year and ${PR.co2.toFixed(1)} t of CO2 a year. Whole-home safety ${PR.h0} -> ${PR.h1}.`+(PR.fin==='cash'?` Paid in cash, simple payback ${isFinite(PR.payback)?PR.payback.toFixed(1)+' years':'n/a'}.`:` Financed ${PR.fin==='help'?'through the City of Toronto Home Energy Loan Program':'with a bank loan'} at ${PR.rate}% over ${PR.term} years: ${money(PR.pay)} a month against ${money(PR.save/12)} a month saved.`),M,CW,10);y+=4;
+  font(9,'bold');ink(col.mute);doc.text('Upgrade',M,y+3);doc.text('Cost',W-M-50,y+3,{align:'right'});doc.text('Rebate',W-M,y+3,{align:'right'});y+=6;
+  PR.lines.forEach(l=>{font(9.5);ink(col.ink);const L=doc.splitTextToSize(T(l.u.t),CW-70);ensure(L.length*4.4+6);doc.text(L,M,y+3);doc.text(money(l.c),W-M-50,y+3,{align:'right'});ink(col.ok);doc.text(l.r?'-'+money(l.r):'',W-M,y+3,{align:'right'});
+   font(7.8);ink(col.mute);doc.text(T(typeof l.u.rebT==='function'?l.u.rebT():l.u.rebT||''),M,y+3+L.length*4.2);y+=L.length*4.4+5.5;draw(col.line);doc.setLineWidth(0.2);doc.line(M,y-1.5,W-M,y-1.5)});
+  font(10,'bold');ink(col.ink);doc.text('Net cost',M,y+4);doc.text(money(PR.net),W-M,y+4,{align:'right'});y+=10;
+  para('Costs are typical Toronto installed ranges (midpoints). Rebates: Ontario Home Renovation Savings Program and the City of Toronto Basement Flooding Protection Subsidy (80% of invoice up to each cap). Toronto HELP rates are those published to 31 December 2026 and include a 2% administration charge. Energy prices are examples. The Canada Greener Homes Loan closed to new applicants on 1 October 2025. Confirm eligibility with each program before starting work.',M,CW,8.3,col.mute)}
  doc.addPage();y=18;section('Method and references');
  [['Rain','Roof runoff is rainfall intensity times roof area. Water depth on the lowest floor scales with intensity above about 35 mm/h and is reduced by a sump pump, a backwater valve and extended downspouts. Rain drops fall at terminal velocity for their size (Marshall-Palmer sizes, Atlas fall speeds) and drift with the wind. Design storms for Toronto come from OBC SB-1 and the City of Toronto IDF curves.'],
   ['Wind','Velocity pressure q = 0.5 x 1.225 kg/m3 x V^2, compared with the 1-in-50 design pressure for the site in OBC SB-1. Roof suction uses a pressure coefficient of about -1.0 over the main roof (NBC 4.1.7). Streamlines follow potential flow around the building.'],
@@ -1840,6 +1880,78 @@ function endPreview(keep){if(!PREVIEW)return;const {id,snap}=PREVIEW;PREVIEW=nul
 document.addEventListener('click',e=>{const b=e.target.closest('[data-preview]');if(b)previewSuggestion(b.dataset.preview)});
 $('pv-keep').onclick=()=>endPreview(true);$('pv-cancel').onclick=()=>endPreview(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PREVIEW&&$('modal').hidden)endPreview(false)});
+
+/* ================= upgrade planner: costs, rebates, energy, safety and green financing ================= */
+// Prices and climate are editable examples; rebates and loan terms as published in late 2026 (see Method page)
+const PRICE={gas:0.42,elec:0.16,solarCredit:0.11,gasFixed:300,hdd:3520,gasKg:1.89,gridKg:0.04};
+const HELP_RATE={5:3.83,10:4.43,15:4.85,20:5.12};
+function openings(){return Math.max(8,Math.round(WIN.reduce((a,w)=>a+w[2],0)/2.2))}
+const UPG=[
+ {id:'sump',g:'safety',t:'Sump pump with battery backup',cost:()=>[3000,5000],reb:c=>Math.min(0.8*c,2250)+300,rebT:'Toronto flood subsidy: 80% up to $2,250 + $300 backup',set:s=>{s.rain.sump=true}},
+ {id:'bwv',g:'safety',t:'Backwater valve',cost:()=>[2000,3500],reb:c=>Math.min(0.8*c,1600),rebT:'Toronto flood subsidy: 80% up to $1,600',set:s=>{s.rain.bwv=true}},
+ {id:'ds',g:'safety',t:'Downspout extensions, 2 m',cost:()=>[150,400],reb:()=>0,rebT:'Not subsidized',set:s=>{s.rain.ds=true}},
+ {id:'alarms',g:'safety',t:'Interconnected smoke and CO alarms',cost:()=>[800,2000],reb:()=>0,rebT:'Required by the 2026 Fire Code where fuel appliances exist',set:s=>{s.era='2026'}},
+ {id:'spr',g:'safety',t:'Residential sprinklers (retrofit)',cost:()=>[15000,30000],reb:()=>0,rebT:'No rebate',set:s=>{s.fire.spr=true}},
+ {id:'hp',g:'energy',t:'Cold-climate heat pump',cost:()=>[14000,22000],reb:()=>7500,rebT:'Home Renovation Savings: up to $7,500',set:s=>{s.util.heat='hp'},e:'hp'},
+ {id:'insul',g:'energy',t:'Attic and wall insulation',cost:()=>[9000,18000],reb:()=>7700,rebT:'Home Renovation Savings: up to $7,700',set:s=>{s.sun.insul=true},e:'insul',asm:1},
+ {id:'air',g:'energy',t:'Air sealing',cost:()=>[600,1500],reb:()=>250,rebT:'Home Renovation Savings: up to $250',set:()=>{},e:'air',asm:1},
+ {id:'win',g:'energy',t:'Triple-pane windows',cost:()=>[openings()*900,openings()*1500],reb:()=>openings()*100,rebT:()=>`Home Renovation Savings: $100 × ${openings()} openings`,set:s=>{s.sun.triple=true},e:'triple',asm:1},
+ {id:'allel',g:'energy',t:'All-electric: heat pump water heater and induction',cost:()=>[6000,11000],reb:()=>500,rebT:'Home Renovation Savings: $500 water heater',set:s=>{s.util.allElec=true},e:'hpwh',asm:1},
+ {id:'solar',g:'energy',t:'Rooftop solar, 7 kW',cost:()=>[17000,22000],reb:()=>5000,rebT:'Home Renovation Savings: up to $5,000 for panels',set:s=>{s.util.solar=true},e:'solar'}];
+const PLAN={on:false,sel:new Set(),base:null,fin:'help',term:10,bank:6.45,marg:{}};
+const mid=u=>{const c=u.cost();return (c[0]+c[1])/2};
+const money=v=>'$'+Math.round(v).toLocaleString('en-CA');
+function energyModel(f){const rs=ROOMS.filter(r=>r.type!=='garage'),A=rs.reduce((a,r)=>a+r.area,0),hb=PRJ.house,per=2*((hb[1]-hb[0])+(hb[3]-hb[2])),above=PRJ.levels.filter(l=>l>=0).length||1;
+ const winA=WIN.reduce((a,w)=>a+w[2],0),netWall=Math.max(0,per*3.1*above-winA),bsA=PRJ.basement?per*2.4:0;
+ const UA=netWall*(f.insul?0.28:0.45)+PRJ.roofArea*(f.insul?0.15:0.25)+winA*(f.triple?1.0:2.8)+bsA*(f.insul?0.35:0.6)+0.33*(f.air?0.22:0.35)*A*2.8;
+ const heat=UA*PRICE.hdd*24/1000*0.85,dhw=3000;let gas=0,elec=0;if(f.hp)elec+=heat/2.8;else gas+=heat/(0.95*10.35);if(f.hpwh)elec+=dhw/3;else gas+=dhw/(0.62*10.35);
+ const pv=f.solar?7*1150:0;return {heat,gas,elec,pv,annual:gas*PRICE.gas+elec*PRICE.elec-pv*PRICE.solarCredit+(gas>0?PRICE.gasFixed:0),co2:Math.max(0,gas*PRICE.gasKg+(elec-pv)*PRICE.gridKg)/1000}}
+function flagsOf(s,extra){return {hp:s.util.heat==='hp',insul:!!s.sun.insul,triple:!!s.sun.triple,air:!!(extra&&extra.has('air')),solar:!!s.util.solar,hpwh:!!s.util.allElec}}
+function evalPlan(sel){const b=PLAN.base||snapshot(),items=UPG.filter(u=>sel.has(u.id)),asm=items.some(u=>u.asm);
+ const lines=items.map(u=>{const c=mid(u),r=u.reb(c);return {u,c,r,lo:u.cost()[0],hi:u.cost()[1]}});if(asm)lines.push({u:{t:'Home energy assessment',rebT:'Home Renovation Savings: $600 back'},c:600,r:600,lo:500,hi:700});
+ const cost=lines.reduce((a,l)=>a+l.c,0),reb=lines.reduce((a,l)=>a+l.r,0),net=Math.max(0,cost-reb);
+ const cur=snapshot();restore(JSON.parse(JSON.stringify(b)));const e0=energyModel(flagsOf(S)),h0=scoresNow().whole_home;items.forEach(u=>u.set(S));const e1=energyModel(flagsOf(S,sel)),h1=scoresNow().whole_home;restore(cur);FIRE=null;
+ const save=e0.annual-e1.annual,n=PLAN.term*12;let rate=PLAN.fin==='help'?HELP_RATE[PLAN.term]:PLAN.fin==='bank'?PLAN.bank:0,P=PLAN.fin==='help'?net*1.02:net;
+ const i=rate/1200,pay=PLAN.fin==='cash'||!net?0:(i?P*i/(1-Math.pow(1+i,-n)):P/n);
+ return {lines,cost,reb,net,save,e0,e1,h0,h1,co2:e0.co2-e1.co2,pay,rate,P,payback:save>0?net/save:Infinity,interest:pay*n-P}}
+function marginals(){const out={};const b=PLAN.base;for(const u of UPG){const r=evalPlan(new Set([u.id]));out[u.id]={pts:r.h1-r.h0,save:r.save,net:r.net}}return out}
+function presetSel(k){if(k==='clear')return new Set();if(k==='flood')return new Set(['sump','bwv','ds']);if(k==='fire')return new Set(['alarms','spr']);if(k==='zero')return new Set(['hp','insul','air','win','allel','solar']);
+ // best value: safety fixes under $6k net, plus energy upgrades that pay back within 15 years
+ const M=PLAN.marg;return new Set(UPG.filter(u=>{const m=M[u.id];return (m.pts>0&&m.net<6000)||(m.save>0&&m.net/m.save<15)}).map(u=>u.id))}
+function applyPlanToTwin(){restore(JSON.parse(JSON.stringify(PLAN.base)));UPG.filter(u=>PLAN.sel.has(u.id)).forEach(u=>u.set(S));FIRE=null;SG_KEY='';syncRail();update()}
+function renderPlanner(){if(!PLAN.on)return;const M=PLAN.marg,r=evalPlan(PLAN.sel);PLAN.report={...r,fin:PLAN.fin,term:PLAN.term,n:PLAN.sel.size};
+ const row=u=>{const m=M[u.id],c=u.cost(),on=PLAN.sel.has(u.id),tag=m.pts>0?`+${m.pts} safety`:m.save>1?`${money(m.save)}/yr`:'';
+  return `<label class="up ${on?'on':''}"><input type="checkbox" data-up="${u.id}" ${on?'checked':''}><span class="up-t"><b>${esc(u.t)}</b><small>${money(c[0])}–${money(c[1])} · ${esc(typeof u.rebT==='function'?u.rebT():u.rebT)}</small></span>${tag?`<em>${esc(tag)}</em>`:''}</label>`};
+ $('planner').innerHTML=`<h2>Upgrade plan</h2><p class="pl-sub">Pick upgrades. The twin, costs, rebates, energy and safety update as you go.</p>
+  <div class="presets">${[['best','Best value'],['flood','Flood-proof'],['fire','Fire-safe'],['zero','Net-zero ready'],['clear','Clear']].map(([k,l])=>`<button data-preset="${k}">${l}</button>`).join('')}</div>
+  <div class="lab">Safety</div>${UPG.filter(u=>u.g==='safety').map(row).join('')}<div class="lab">Energy and comfort</div>${UPG.filter(u=>u.g==='energy').map(row).join('')}
+  <div class="lab">Financing</div><div class="modes" role="group" aria-label="Financing">${[['cash','Cash'],['help','Toronto HELP'],['bank','Bank loan']].map(([k,l])=>`<button data-fin="${k}" aria-pressed="${PLAN.fin===k}">${l}</button>`).join('')}</div>
+  ${PLAN.fin==='cash'?'':`<div class="fin2"><label>Term<select id="pl-term">${[5,10,15,20].map(t=>`<option value="${t}" ${PLAN.term===t?'selected':''}>${t} years</option>`).join('')}</select></label>${PLAN.fin==='bank'?`<label>Rate<input class="num" id="pl-rate" type="number" step="0.05" value="${PLAN.bank}"></label>`:`<label>Rate<span class="fixed">${HELP_RATE[PLAN.term]}% fixed</span></label>`}</div>`}
+  <div class="pl-act"><button class="ghost" id="pl-exit">Exit planner</button><button class="cta" id="pl-keep">Keep plan in twin</button></div>`;
+ const sv=r.save,mo=sv/12;
+ $('plan-sum').innerHTML=`<div class="kpi"><b>${money(r.net)}</b><span>net cost after ${money(r.reb)} rebates</span></div><div class="kpi"><b>${money(sv)}<small>/yr</small></b><span>energy saving</span></div>
+  ${PLAN.fin==='cash'?`<div class="kpi"><b>${isFinite(r.payback)?r.payback.toFixed(1)+'<small> yrs</small>':'n/a'}</b><span>simple payback</span></div>`:`<div class="kpi"><b>${money(r.pay)}<small>/mo</small></b><span>loan vs ${money(mo)}/mo saved</span></div>`}
+  <div class="kpi"><b class="${r.h1>r.h0?'gain':''}">${r.h0} → ${r.h1}</b><span>whole-home safety</span></div><div class="kpi"><b>${r.co2>0?'−':''}${Math.abs(r.co2).toFixed(1)}<small> t/yr</small></b><span>CO₂</span></div>`;
+ const net=mo-r.pay;
+ $('plan-ai').innerHTML=`<div class="pa-h">Plan for your lender</div>
+  <p>${PLAN.sel.size?`${PLAN.sel.size} upgrade${PLAN.sel.size>1?'s':''} for ${money(r.cost)}, less ${money(r.reb)} in rebates. ${PLAN.fin==='cash'?`Paid in cash, the energy savings repay it in ${isFinite(r.payback)?r.payback.toFixed(1)+' years':'no fixed time'}.`:`Financed ${PLAN.fin==='help'?'through Toronto HELP':'with a bank loan'} at ${r.rate}% over ${PLAN.term} years: ${money(r.pay)} a month against ${money(mo)} a month in energy savings, so cash flow is ${net>=0?'positive by '+money(net):'negative by '+money(-net)} a month.`} Whole-home safety goes from ${r.h0} to ${r.h1}.`:'Pick upgrades on the left, or start from Best value.'}</p>
+  ${PLAN.sel.size?`<table class="pa-t">${r.lines.map(l=>`<tr><td>${esc(l.u.t)}</td><td>${money(l.c)}</td><td class="rb">${l.r?'−'+money(l.r):''}</td></tr>`).join('')}<tr class="tot"><td>Net cost</td><td colspan="2">${money(r.net)}</td></tr></table>`:''}
+  <p class="pa-n">Costs are typical Toronto ranges (midpoints shown). Gas ${PRICE.gas.toFixed(2)} $/m³ and electricity ${PRICE.elec.toFixed(2)} $/kWh are examples. ${PLAN.fin==='help'?'HELP adds a 2% administration charge. ':''}The Canada Greener Homes Loan closed to new applicants on 1 October 2025.</p>`;
+ const sp=$('sp-sum');if(sp)sp.textContent=money(r.net)}
+function setPlanMode(on){if(on===PLAN.on)return;if(on){if(PREVIEW)endPreview(false);PLAN.base=snapshot();PLAN.on=true;PLAN.marg=marginals();if(!PLAN.sel.size)PLAN.sel=presetSel('best');applyPlanToTwin()}
+ else{PLAN.on=false;restore(JSON.parse(JSON.stringify(PLAN.base)));PLAN.base=null;FIRE=null;SG_KEY='';syncRail();update()}
+ $('app').classList.toggle('planning',on);$('btn-plan').setAttribute('aria-pressed',on);if(on){setPane('sg');renderPlanner()}}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-up]');if(c){c.checked?PLAN.sel.add(c.dataset.up):PLAN.sel.delete(c.dataset.up);applyPlanToTwin();renderPlanner()}
+ if(e.target.id==='pl-term'){PLAN.term=+e.target.value;renderPlanner()}if(e.target.id==='pl-rate'){const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0&&v<30){PLAN.bank=v;renderPlanner()}}});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-preset]');if(p){PLAN.sel=presetSel(p.dataset.preset);applyPlanToTwin();renderPlanner()}
+ const f=e.target.closest('[data-fin]');if(f){PLAN.fin=f.dataset.fin;renderPlanner()}
+ if(e.target.closest('#pl-exit'))setPlanMode(false);if(e.target.closest('#pl-keep')){PLAN.base=snapshot();PLAN.on=true;setPlanMode(false);flash('btn-plan','Plan kept')}});
+$('btn-plan').onclick=()=>setPlanMode(!PLAN.on);
+TOOLS.push({name:'plan_upgrades',description:'Open the upgrade planner and choose upgrades. Returns cost, rebates, net cost, annual energy saving, loan payment, payback, CO2 and whole-home safety before and after. Upgrade ids: '+UPG.map(u=>`${u.id} (${u.t})`).join(', ')+'.',
+ inputSchema:{type:'object',properties:{upgrades:{type:'array',items:{type:'string',enum:UPG.map(u=>u.id)}},preset:{type:'string',enum:['best','flood','fire','zero']},financing:{type:'string',enum:['cash','help','bank']},term_years:{type:'number',enum:[5,10,15,20]}}},
+ execute:(a={})=>{setPlanMode(true);if(a.preset)PLAN.sel=presetSel(a.preset);if(Array.isArray(a.upgrades))PLAN.sel=new Set(a.upgrades.filter(id=>UPG.some(u=>u.id===id)));if(a.financing)PLAN.fin=a.financing;if(a.term_years&&HELP_RATE[a.term_years])PLAN.term=a.term_years;
+  applyPlanToTwin();renderPlanner();act('Upgrade plan: '+[...PLAN.sel].join(', '));const r=evalPlan(PLAN.sel);
+  return {upgrades:r.lines.map(l=>({item:l.u.t,cost:Math.round(l.c),rebate:Math.round(l.r)})),total_cost:Math.round(r.cost),rebates:Math.round(r.reb),net_cost:Math.round(r.net),energy_saving_per_year:Math.round(r.save),financing:PLAN.fin,rate_pct:r.rate,term_years:PLAN.term,monthly_payment:Math.round(r.pay),simple_payback_years:isFinite(r.payback)?+r.payback.toFixed(1):null,co2_tonnes_saved_per_year:+r.co2.toFixed(1),safety_before:r.h0,safety_after:r.h1}}});
 
 resize();renderInputs();loadProject(SAMPLE);requestAnimationFrame(frame);if(renderer){if(S.glb)loadGLB();loadHDR('day');loadHDR('dusk');loadHDR('night')}
 }
