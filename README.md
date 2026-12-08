@@ -1,0 +1,55 @@
+# Retrofit Twin · Home Safety Digital Twin
+
+**Live:** https://vikram-pm.github.io/retrofit-twin/
+
+A browser-based digital twin of a Toronto home. It stress-tests the house against rain, wind, snow, summer sun and a fire in any room, maps its electrical, water and gas lines against Canadian codes, and ranks the fixes that make it safer. Every suggestion is tested in the twin before it is shown.
+
+![Photoreal twin during a kitchen fire](media/photoreal-fire.jpg)
+
+## What it does
+
+- **Six tests, one score.** Rain and basement flooding, wind pressure and roof uplift, roof snow load and vent clearance, solar heat gain, room-by-room fire spread and escape time, and utilities. Each test checks the house against the Ontario Building Code, the Ontario Fire Code, CSA C22.1 and CSA B149.1.
+- **AI suggestions you can trust.** Each fix (sump pump, backwater valve, sprinklers, heat pump, triple glazing and more) is applied in the twin, the scenario is re-run, and the fixes are ranked by the safety they add. Toronto subsidies are tagged.
+- **Any blueprint.** Upload floor plans as images or a PDF. Claude reads the rooms, sizes, doors, windows and north arrow, rebuilds the house in 3D and runs all six tests. AI plan reading works in the Claude-hosted version; on GitHub Pages, try the built-in example plan.
+- **PDF report.** One click produces a 10–12 page report: scores, floor plans, a 3D snapshot and checks for every test, tested suggestions, and methods with code references.
+- **Cinematic 3D.** The sample house is the furnished Blender model, exported from the OpenUSD twin. The 3D view adds ambient occlusion, a film grade, a cinematic camera, a compass and a live scale bar.
+
+| All six tests | Rain | Snow |
+|---|---|---|
+| ![All tests](media/all-tests.jpg) | ![Rain](media/rain.jpg) | ![Snow](media/snow.jpg) |
+
+| Blueprint-built twin | Cinematic camera | Wind |
+|---|---|---|
+| ![Blueprint twin](media/blueprint-fire.jpg) | ![Cinematic](media/cinematic.jpg) | ![Wind](media/wind.jpg) |
+
+**Showcase film:** [60-second walkthrough of the twin](media/retrofit-twin-film.mp4). It covers the walkthrough, a drone orbit, the before/after upgrade reveal and day to night.
+
+## The product view
+
+| | |
+|---|---|
+| **User** | Toronto homeowners planning upgrades, and the lenders who finance green retrofits |
+| **Problem** | Safety risks such as basement floods, blocked vents and slow fire escape stay invisible until they fail. Upgrade advice is generic and hard to compare. |
+| **Bet** | A twin of *your* house, built from *your* plans, that shows each risk and proves which fix helps most before anyone spends money |
+| **North-star metric** | Safety points gained per dollar of upgrade |
+
+## How the physics works
+
+- **Rain:** drop sizes follow Marshall-Palmer and fall at their terminal speed, drifting with the wind. Runoff is rainfall times roof area.
+- **Wind:** velocity pressure q = ½ρV² against the OBC SB-1 design value, with potential-flow streamlines around the house.
+- **Snow:** roof load is depth × density × g. Furnace vents must sit 300 mm above the snow (CSA B149.1).
+- **Sun:** solar geometry at 43.7° N, with window gain from irradiance, area and SHGC.
+- **Fire:**
+  - Two-zone smoke model per room, with t² fire growth.
+  - Flashover at 600 °C.
+  - Flame height from Heskestad, L = 0.235 Q^0.4 − 1.02 D.
+  - Escape margin is ASET minus RSET.
+
+Simplified for planning and education. This is not an engineering or code review.
+
+## Built with
+
+three.js (WebGL, post-processing), Blender and OpenUSD for the house, glTF-Transform for the web model, jsPDF and pdf.js, and Claude for reading floor plans.
+
+---
+A product-manager portfolio project by Vikram Seenivasan.
