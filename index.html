@@ -664,7 +664,7 @@ function renderTransport(){const tr=$('transport'),t=S.tab,show=t==='fire'||t===
 const stage=$('stage');let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('err').style.display='grid'}
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(38,1,0.1,8000);camera.position.set(26,15,28);
+const camera=new THREE.PerspectiveCamera(38,1,0.35,3000);camera.position.set(26,15,28);
 let controls,composer,labels,bloom,pmrem,gtao,grade;
 let CX=11.5,CY=6;const P=(x,y,z)=>new THREE.Vector3(x-CX,z,-(y-CY));
 // film grade: chromatic fringe, split-tone, contrast, vignette, grain (runs after tone mapping)
@@ -672,11 +672,11 @@ const GradeShader={uniforms:{tDiffuse:{value:null},uTime:{value:0},uAmt:{value:1
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uTime,uAmt;uniform vec2 uRes;varying vec2 vUv;
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
- void main(){vec2 d=vUv-.5;float r=dot(d,d);float ca=uAmt*.0028;
+ void main(){vec2 d=vUv-.5;float r=dot(d,d);float ca=uAmt*.0012;
   vec3 c=vec3(texture2D(tDiffuse,vUv+d*ca).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-d*ca).b);
   float l=dot(c,vec3(.2126,.7152,.0722));vec3 g=mix(vec3(l),c,1.1);
   g+=vec3(.014,.005,-.012)*smoothstep(.35,.9,l)+vec3(-.008,.002,.018)*(1.-smoothstep(.0,.35,l));
-  g=(g-.5)*1.07+.5;g*=1.-r*.6;g+=(h(vUv*uRes+fract(uTime*7.))-.5)*.028;
+  g=(g-.5)*1.07+.5;g*=1.-r*.6;g+=(h(floor(vUv*uRes))-.5)*.014;
   gl_FragColor=vec4(mix(c,g,uAmt),1.);}`};
 // guards bloom against a stray NaN or Inf pixel, which would otherwise smear black across the frame
 const CleanShader={uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -689,8 +689,8 @@ if(renderer){renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shado
 let BUILDING=false;
 const hemi=new THREE.HemisphereLight(0xcfe3ff,0x2a2520,0.5);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:160});scene.add(sun,sun.target);
-const sky=new Sky();sky.scale.setScalar(4000);const SU=sky.material.uniforms;scene.add(sky);
-const skyScene=new THREE.Scene();const sky2=new Sky();sky2.scale.setScalar(4000);skyScene.add(sky2);let envRT=null,envKey='';
+const sky=new Sky();sky.scale.setScalar(2400);const SU=sky.material.uniforms;scene.add(sky);
+const skyScene=new THREE.Scene();const sky2=new Sky();sky2.scale.setScalar(2400);skyScene.add(sky2);let envRT=null,envKey='';
 
 // procedural textures (world-scale UVs: 1 UV unit = 1 m)
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -744,9 +744,10 @@ const TECH=new THREE.Group();scene.add(TECH);const TECH_S=new THREE.Group();TECH
 const TREES=[];
 // a tree pivots at its base so the wind can bend it
 function makeTree(parent,x,y,h,mat){const G=new THREE.Group();G.position.copy(P(x,y,-0.3));parent.add(G);TREES.push({g:G,h});
- const t=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.24,h*0.55,8),bark);t.position.set(0,h*0.27,0);t.castShadow=true;G.add(t);
- for(let i=0;i<6;i++){const r=h*(0.18+rnd()*0.12);const geo=new THREE.IcosahedronGeometry(r,1);const pa=geo.attributes.position;for(let k=0;k<pa.count;k++){const f=0.82+rnd()*0.3;pa.setXYZ(k,pa.getX(k)*f,pa.getY(k)*f*0.85,pa.getZ(k)*f)}geo.computeVertexNormals();
-  const m=new THREE.Mesh(geo,mat);const dx=(rnd()-0.5)*h*0.35,dy=(rnd()-0.5)*h*0.35,hz=h*(0.6+rnd()*0.3);m.position.set(dx,hz,-dy);m.castShadow=true;m.receiveShadow=true;G.add(m)}}
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.22,h*0.6,12),bark);t.position.set(0,h*0.3,0);t.castShadow=true;t.userData.keep=1;G.add(t);
+ // smooth, slightly flattened canopy lobes so the tree reads as one clean crown
+ for(let i=0;i<7;i++){const r=h*(0.17+rnd()*0.08),geo=new THREE.IcosahedronGeometry(r,3),pa=geo.attributes.position;for(let k=0;k<pa.count;k++)pa.setY(k,pa.getY(k)*0.86);geo.computeVertexNormals();
+  const a=i/7*Math.PI*2,rr=i?h*0.16:0,m=new THREE.Mesh(geo,mat);m.position.set(Math.cos(a)*rr,h*(0.68+(i?rnd()*0.12:0.14)),Math.sin(a)*rr);m.castShadow=true;m.receiveShadow=true;m.userData.keep=1;G.add(m)}}
 function wall(g,axis,fixed,a0,a1,z0,z1,t,ops,kind){let cur=a0;const pc=(a,b,za,zb)=>{if(b-a<1e-3||zb-za<1e-3)return;axis==='x'?box(a,b,fixed-t/2,fixed+t/2,za,zb,kind,g,true):box(fixed-t/2,fixed+t/2,a,b,za,zb,kind,g,true)};
  for(const [s0,s1,o0,o1,k] of [...ops].sort((a,b)=>a[0]-b[0])){pc(cur,s0,z0,z1);pc(s0,s1,z0,o0);pc(s0,s1,o1,z1);if(k!=='door'){const gm=axis==='x'?box(s0,s1,fixed-0.02,fixed+0.02,o0,o1,'glass',g,false,false):box(fixed-0.02,fixed+0.02,s0,s1,o0,o1,'glass',g,false,false);
    const fr=axis==='x'?[[s0,s1,o0,o0+0.06],[s0,s1,o1-0.06,o1],[s0,s0+0.06,o0,o1],[s1-0.06,s1,o0,o1]]:[[s0,s1,o0,o0+0.06],[s0,s1,o1-0.06,o1],[s0,s0+0.06,o0,o1],[s1-0.06,s1,o0,o1]];
@@ -856,7 +857,7 @@ function holeShape(rad,x0,x1,y0,y1){const sh=new THREE.Shape();sh.absarc(0,0,rad
  [[-0.2,6.8,-1.4,-0.9],[9.4,16.3,-1.4,-0.9]].forEach(b=>box(b[0],b[1],b[2],b[3],-0.3,0.45,hedge,ENV_S,false));
  // trees: trunk + clustered canopy
  const tree=(x,y,h,mat)=>makeTree(ENV_S,x,y,h,mat);
- tree(-5,-8,8,leafB);tree(26,-9,7,leafA);tree(-4,22,9,leafA);tree(22,24,8.5,leafA);tree(30,12,7,leafB);tree(-12,6,9,leafA);
+ tree(-9.5,-6,8,leafB);tree(30,-8,7,leafA);tree(-9,20,9,leafA);tree(21,24.5,8,leafA);tree(31,13,7,leafB);tree(-15,6,9,leafA);
  // neighbours
  [[-30,-17,8,0,13,6.8],[34,48,0,13,7.2],[-52,-36,2,14,6.6],[54,68,1,13,7]].forEach(([x0,x1,y0,y1,h],i)=>{const k=i%2?'clad':'wall';box(x0,x1,y0,y1,-0.3,h,k,ENV_S,false);box(x0-0.2,x1+0.2,y0-0.2,y1+0.2,h,h+0.3,'roof',ENV_S,false);
   box(x0+1.5,x1-1.5,y0-0.03,y0,1,2.6,'glass',ENV_S,false,false);box(x0+1.5,x1-1.5,y0-0.03,y0,4,5.8,'glass',ENV_S,false,false)});
@@ -972,7 +973,7 @@ function buildUtilG(){const zc={'-1':-0.55,'0':2.85,'1':6.25},m=R[PRJ.mech]||ROO
 
 /* ================= photoreal Blender model (sample house) ================= */
 // GitHub Pages and local copies serve the model next to the page; the Claude-hosted copy keeps it as an asset
-const GLB_URL=/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)?'house.glb':'/_blob/27d5d0cab387b3fad9b34437f520ddcb';
+const GLB_URL=/github\.io$|^localhost$|^127\.|^$/.test(location.hostname)?'house.glb':'/_blob/8b6774945044fce58b91bf159e8e754a';
 // an uploaded 3D model replaces the generated house; tall parts (walls, roofs) turn see-through in X-ray, furniture stays solid
 const MODEL={root:null,shell:[],clip:new THREE.Plane(new THREE.Vector3(0,-1,0),1e4)};
 function setModel(p){if(MODEL.root){scene.remove(MODEL.root);MODEL.root=null}MODEL.shell=[];if(!p.model)return;const root=p.model.root;root.position.set(-p.shift[0]-CX,-p.model.floor0,p.shift[1]+CY);scene.add(root);MODEL.root=root;
