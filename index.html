@@ -289,6 +289,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
   <div class="hud" id="hud"></div>
   <div id="load" class="glass" hidden><span id="load-t"></span><i><b id="load-b"></b></i></div>
   <div class="lbox t"></div><div class="lbox b"></div><div id="cine-fade"></div><div id="cine-cap"></div>
+  <div class="pvbar glass" id="pvbar" hidden role="status"><span class="pv-dot"></span><div><b id="pv-t"></b><small id="pv-s"></small></div><button class="ghost" id="pv-cancel">Cancel</button><button class="cta" id="pv-keep">Keep fix</button></div>
   <div id="err">Your browser could not start 3D graphics (WebGL). The suggestions and checks still work.</div>
 </div>
 <header class="topbar glass" aria-label="Toolbar">
@@ -489,6 +490,14 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 .topbar .tabs .dot{width:7px;height:7px;align-self:center;flex:none}
 @media(max-width:900px){.insp{max-height:none}}
 .topbar .tod button[aria-pressed=true]{color:#0b0c0d}
+
+.pvbar{position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:14px;max-width:min(620px,calc(100% - 24px))}
+.pvbar[hidden]{display:none}.pvbar>div{display:grid;line-height:1.25;min-width:0}.pvbar b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvbar small{color:#b9c1c8;font-size:12.5px}
+.pvbar .cta,.pvbar .ghost{min-height:36px;padding:6px 14px;border-radius:10px;font-size:13.5px}
+.pv-dot{width:9px;height:9px;border-radius:50%;background:#3fa9ff;box-shadow:0 0 0 4px rgba(63,169,255,.2);animation:pulse 1.4s infinite;flex:none}
+.apply.pv{border-color:rgba(255,255,255,.22);color:#dfe4e8;margin-left:auto}.apply.pv+.apply{margin-left:0}
+.sg.previewing{border-color:#3fa9ff;box-shadow:0 0 0 1px #3fa9ff inset}
+@media(max-width:900px){.pvbar{top:12px}}
 </style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mbox"><button class="mx" id="m-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="m-body"></div></div></div>
 <script type="importmap">
@@ -606,8 +615,8 @@ function fireSim(){const N=601,ids=ROOMS.map(r=>r.id),n=ids.length,ix=Object.fro
  for(const r of al.smoke){const i=ix[r];for(let t=0;t<N;t++)if(SM[t][i]>0.05){act[r]=t;break}if(act[r]!==undefined&&(first<0||act[r]<first))first=act[r]}
  const untenable=i=>{for(let t=0;t<N;t++)if(SM[t][i]>0.5||T[t][i]>60)return t;return 999};
  const egress={};let minAset=999;for(const b of PRJ.beds){const path=(PRJ.egress[b]||[b]).filter(p=>p in ix);const aset=Math.min(...path.map(p=>untenable(ix[p])));minAset=Math.min(minAset,aset);
-  const rset=first<0?999:first+125;egress[b]={aset,rset,margin:aset-rset}}
- FIRE={T,SM,Q,ix,first,egress,flashAt,sprAt,minAset};return FIRE}
+  const rset=first<0?999:first+125;egress[b]={aset,rset,margin:aset>=999?999:aset-rset}}
+ let maxSm=0;for(const a of SM)for(const v of a)if(v>maxSm)maxSm=v;FIRE={T,SM,Q,ix,first,egress,flashAt,sprAt,minAset,maxSm};return FIRE}
 
 /* ================= checks ================= */
 const gasFurnace=()=>S.util.heat==='gas';
@@ -631,7 +640,7 @@ function findings(){const out=[],add=(tab,s,t,p,ref)=>out.push({tab,s,t,p,ref});
  add('sun',hot.length?'warn':'ok','Rooms under 26 °C',hot.length?`Too warm: ${hot.join(', ')}.`:'All rooms stay comfortable.','Comfort target');
  add('sun',S.sun.triple?'ok':'warn','Glazing solar gain',S.sun.triple?'Triple-pane low-gain glass.':`Double-pane glass admits ${(su.total/1000).toFixed(1)} kW now.`,'Retrofit option');
  const F=FIRE||fireSim();
- add('fire',F.first>=0&&F.first<90?'ok':F.first>=0?'warn':'bad','Smoke detected early',F.first>=0?`First alarm at ${F.first} s, interconnected on every floor.`:'No alarm in 10 minutes.','Ontario Fire Code · OBC 9.10.19');
+ add('fire',F.first>=0&&F.first<90?'ok':F.first>=0?'warn':F.maxSm<0.05?'ok':'bad','Smoke detected early',F.first>=0?`First alarm at ${F.first} s, interconnected on every floor.`:F.maxSm<0.05?'Fire held small; smoke never built up enough to need an alarm.':'No alarm in 10 minutes.','Ontario Fire Code · OBC 9.10.19');
  if(!PRJ.beds.length)add('fire','warn','Bedrooms found','No bedroom was found on the plan, so sleeping-area escape was not tested.','OBC 9.9.10');
  for(const b of PRJ.beds){const e=F.egress[b];add('fire',e.margin>60?'ok':e.margin>0?'warn':'bad',`${R[b].n} escape`,e.margin>900?'Route never becomes untenable.':`Route untenable at ${e.aset} s; out by ${e.rset} s (margin ${e.margin} s).`,'OBC 9.9.10 egress windows')}
  add('fire',S.era==='pre2014'?'warn':'ok','Alarms inside bedrooms',S.era==='pre2014'?'Not required before 2014; a closed-door fire is found late.':'Interconnected alarm in each bedroom.','OBC 9.10.19');
@@ -718,7 +727,7 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p)
  const ap=e.target.closest('[data-apply]');if(ap)applySuggestion(ap.dataset.apply);const un=e.target.closest('[data-undo]');if(un)undoSuggestion(un.dataset.undo);
  const cb=e.target.closest('[data-cam]');if(cb){S.view=cb.dataset.cam;$('in-view').value=S.view;camTo();syncTools()}
  const sp=e.target.closest('[data-sp]');if(sp){S.speed=+sp.dataset.sp;syncTools()}});
-function setTab(k){S.tab=k;if(k==='snow')SNOWDZ=0;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));renderInputs();if(k==='fire'||k==='sun')S.play=true;update()}
+function setTab(k){if(PREVIEW&&k!==S.tab)endPreview(false);S.tab=k;if(k==='snow')SNOWDZ=0;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));renderInputs();if(k==='fire'||k==='sun')S.play=true;update()}
 function applySuggestion(id){const c=CAT.find(x=>x.id===id);if(!c)return;UNDO[id]=snapshot();c.go(S);FIRE=null;SG_KEY='';syncRail();update()}
 function undoSuggestion(id){if(!UNDO[id])return;const tab=S.tab;restore(UNDO[id]);S.tab=tab;delete UNDO[id];FIRE=null;SG_KEY='';syncRail();update()}
 function syncRail(){renderInputs();document.querySelectorAll('input[name=era]').forEach(r=>r.checked=r.value===S.era)}
@@ -787,7 +796,7 @@ function renderAdvisor(list){const g=suggestions(),t=S.tab,tl=list.filter(f=>f.t
  let html=g.items.map((x,i)=>`<article class="sg ${i===0?'top1':''}"><div class="sg-t"><span class="rank">${i+1}</span><b>${esc(x.t)}</b><span class="gain ${x.gain>0?'':'zero'}">${x.gain>0?'+'+x.gain+' pts':'+'+Math.max(0,x.gainAll)+' home'}</span></div>
   <p>${esc(x.why)}</p><div class="ba"><i>${esc(x.before.lab)}</i><s>${esc(x.before.txt)}</s><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M5 12h14M13 6l6 6-6 6"/></svg><u>${esc(x.after.txt)}</u></div>
   <div class="bar"><span style="width:${Math.max(6,Math.round(100*x.gain/max))}%"></span></div>
-  <div class="meta"><span class="tag">${esc(x.cost)}</span>${x.inc?`<span class="tag inc">${esc(x.inc)}</span>`:''}<span class="tag">${esc(x.ref)}</span><button class="apply" data-apply="${x.id}">Apply in twin</button></div></article>`).join('');
+  <div class="meta"><span class="tag">${esc(x.cost)}</span>${x.inc?`<span class="tag inc">${esc(x.inc)}</span>`:''}<span class="tag">${esc(x.ref)}</span><button class="apply pv" data-preview="${x.id}">Preview</button><button class="apply" data-apply="${x.id}">Apply</button></div></article>`).join('');
  html+=g.applied.map(c=>`<article class="sg" style="opacity:.75"><div class="sg-t"><span class="rank" style="background:#1d2b18">✓</span><b>${esc(c.t)}</b></div><p>Applied to the twin.</p><div class="meta"><span class="tag">${esc(c.cost)}</span><button class="apply done" data-undo="${c.id}">Undo</button></div></article>`).join('');
  if(!g.items.length)html=(t==='wind'?`<div class="empty">No simulated fix lowers wind pressure here. Have a roofer check parapet and membrane fastening before storm season, and use a wind-rated garage door.</div>`:`<div class="empty">Nothing left to improve in this scenario. Try a harsher setting, or another tab.</div>`)+html;
  $('sg').innerHTML=html;
@@ -1819,6 +1828,18 @@ $('speak').onchange=e=>{CHAT.speak=e.target.checked;if(!CHAT.speak&&window.speec
   r.onend=()=>{CHAT.rec=null;mic.classList.remove('on');mic.setAttribute('aria-pressed','false');if(fin)chatSend(fin)};r.start()}catch(_){CHAT.rec=null;mic.classList.remove('on')}}}
 function setPane(k){$('pane-sg').hidden=k!=='sg';$('pane-chat').hidden=k!=='chat';$('at-sg').setAttribute('aria-selected',k==='sg');$('at-chat').setAttribute('aria-selected',k==='chat');if(k==='chat'){chatRender();setTimeout(()=>$('chat-text').focus(),30)}}
 $('at-sg').onclick=()=>setPane('sg');$('at-chat').onclick=()=>setPane('chat');chatRender();
+
+/* ---- preview a fix in the twin before keeping it ---- */
+let PREVIEW=null;
+function previewSuggestion(id){const c=CAT.find(x=>x.id===id);if(!c)return;if(PREVIEW)endPreview(false);const before=suggestions().base;
+ PREVIEW={id,snap:snapshot()};c.go(S);FIRE=null;SG_KEY='';if(S.tab==='fire'){S.fire.t=0;S.play=true}syncRail();update();
+ const after=score(findings().filter(f=>f.tab===S.tab));$('pv-t').textContent='Previewing: '+c.t;$('pv-s').textContent=`${TABNAME[S.tab]} score ${before.tab} → ${after}${S.tab==='fire'?' · fire replays with the fix':''}`;$('pvbar').hidden=false;
+ document.querySelectorAll('.sg').forEach(el=>el.classList.toggle('previewing',!!el.querySelector(`[data-preview="${id}"]`)))}
+function endPreview(keep){if(!PREVIEW)return;const {id,snap}=PREVIEW;PREVIEW=null;$('pvbar').hidden=true;
+ if(keep)UNDO[id]=snap;else{const tab=S.tab;restore(snap);S.tab=tab}FIRE=null;SG_KEY='';syncRail();update()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-preview]');if(b)previewSuggestion(b.dataset.preview)});
+$('pv-keep').onclick=()=>endPreview(true);$('pv-cancel').onclick=()=>endPreview(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PREVIEW&&$('modal').hidden)endPreview(false)});
 
 resize();renderInputs();loadProject(SAMPLE);requestAnimationFrame(frame);if(renderer){if(S.glb)loadGLB();loadHDR('day');loadHDR('dusk');loadHDR('night')}
 }
