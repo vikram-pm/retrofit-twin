@@ -379,7 +379,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:8px
   </div>
   <div id="pane-chat" hidden>
    <div class="chat-log" id="chat-log" aria-live="polite"></div>
-   <div id="chat-chips"><button>Start a kitchen fire at night</button><button>Is the basement safe in a 100 mm storm?</button><button>What should I fix first?</button><button>Show me the bedrooms</button></div>
+   <div id="chat-chips"><button>Start a kitchen fire at night</button><button>Is the basement safe in a 100 mm storm?</button><button>What should I fix first?</button><button>Show me the bedrooms</button><button>Best materials for heavy snow</button></div>
    <form class="chat-in" id="chat-form"><button type="button" id="mic" aria-label="Speak" aria-pressed="false" title="Speak"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="chat-text" placeholder="Ask or tell the twin…" autocomplete="off" aria-label="Message the AI assistant"><button id="chat-send" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
    <label class="tg speak"><input type="checkbox" id="speak"> Read replies aloud</label>
   </div>
@@ -527,6 +527,22 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 .pa-t .rb{color:#9be15d}.pa-t .tot td{font-weight:600;color:var(--ink)}
 .pa-n{font-size:11.5px!important;color:var(--mute)!important}
 @media(max-width:1280px){.plan-btn{font-size:0;gap:0;padding:8px 10px}}
+
+/* material cards in chat */
+.mat{margin-top:10px;background:rgba(255,255,255,.035);border:1px solid var(--gb);border-radius:14px;padding:12px}
+.mat-h{display:flex;align-items:center;gap:8px}.mat-h b{font-size:14.5px;font-weight:600;flex:1}.mat-h span{font-size:11.5px;color:var(--mute)}
+.mat .st{width:8px;height:8px;border-radius:50%;background:#9be15d}.mat .st.warn{background:#f2c14e}.mat .st.bad{background:#ff6b5e}
+.mat-d{margin:4px 0 6px!important;font-size:12.5px!important;color:var(--mute)!important}
+.mo{padding:10px 0;border-top:1px solid var(--gb)}.mo:first-of-type{border-top:0}
+.mo.best{background:rgba(155,225,93,.07);border:1px solid rgba(155,225,93,.3);border-radius:11px;padding:10px;margin:4px 0}
+.mo-t{display:flex;gap:8px;align-items:baseline;justify-content:space-between}.mo-t b{font-size:13.5px;font-weight:500}.mo-t em{font-style:normal;font-size:11px;color:#0b0d06;background:var(--lime);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mo p{margin:3px 0 6px!important;font-size:12.5px!important;color:#c9d0d6!important;line-height:1.45}
+.mo-m{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fit{display:inline-flex;gap:3px}.fit i{width:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}.fit i.on{background:#9be15d}
+.mo small{display:block;margin-top:5px;font-size:11.5px;color:var(--mute)}
+.msg .mat p,.msg .mat small{background:none!important;border:0!important;padding:0!important;border-radius:0!important;max-width:none!important;box-shadow:none!important}
+.msg .mat{max-width:100%}
+.has-chat #chat-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.has-chat #chat-chips button{flex:none}
 </style>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mbox"><button class="mx" id="m-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="m-body"></div></div></div>
 <script type="importmap">
@@ -1830,19 +1846,19 @@ const TOOLS=[
  {name:'run_all_tests',description:'Run all six tests on the building and return every score and failing check.',inputSchema:{type:'object',properties:{}},execute:()=>{act('Ran all six tests');return scoresNow()}},
  {name:'make_pdf_report',description:'Build the full PDF test report and offer it as a download.',inputSchema:{type:'object',properties:{}},execute:()=>{act('Building the PDF report');setTimeout(()=>makePDF(null),50);return {started:true}}}];
 
-function chatRender(live){const L=$('chat-log');L.innerHTML=CHAT.log.map(m=>`<div class="msg ${m.role}">${m.acts&&m.acts.length?`<div class="acts">${m.acts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}<p>${esc(m.text)}</p></div>`).join('')+
- (live!=null?`<div class="msg assistant live">${CHAT.acts&&CHAT.acts.length?`<div class="acts">${CHAT.acts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}<p>${live?esc(live):'<i class="dots"><b></b><b></b><b></b></i>'}</p></div>`:'');
+function chatRender(live){const L=$('chat-log');$('app').classList.toggle('has-chat',CHAT.log.length>0);L.innerHTML=CHAT.log.map(m=>`<div class="msg ${m.role}">${m.acts&&m.acts.length?`<div class="acts">${m.acts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}<p>${esc(m.text)}</p>${typeof matCards==='function'?matCards(m.cards):''}</div>`).join('')+
+ (live!=null?`<div class="msg assistant live">${CHAT.acts&&CHAT.acts.length?`<div class="acts">${CHAT.acts.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}<p>${live?esc(live):'<i class="dots"><b></b><b></b><b></b></i>'}</p>${typeof matCards==='function'?matCards(CHAT.cards):''}</div>`:'');
  if(!CHAT.log.length&&live==null)L.innerHTML=`<div class="hello"><b>Talk to your building.</b><p>Ask a question or give an instruction. The assistant reads the twin's rooms, checks and scores, and drives the 3D scene for you.</p></div>`;L.scrollTop=L.scrollHeight}
 function say(t){if(!CHAT.speak||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/en-CA/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=1.04;speechSynthesis.speak(u)}catch(_){}}
 const SYSTEM=()=>`You are the AI assistant built into a home safety digital twin in Toronto, Ontario. Building: "${PRJ.name}" (${PRJ.levels.map(l=>LVNAME[l]).join(', ')}; ${ROOMS.length} rooms). You can read and control the live 3D twin with tools: rooms, checks, scores, scenarios (rain, wind, snow, sun heat, fire, utilities), hazard inputs, the fire clock, the camera, day or night lighting, fixes, all tests and the PDF report.
-When the user asks to see or do something, call the tools to do it in the twin, then say briefly what happened and what it shows. For facts about this building, use the tools instead of guessing. Answer in 1 to 4 short sentences of plain text with no markdown, because replies may be read aloud. Mention Ontario or CSA codes only as the twin's checks name them. This is a planning tool, not an engineering assessment or code review.`;
-async function chatSend(text){text=String(text||'').trim();if(!text||CHAT.busy)return;CHAT.busy=true;$('chat-text').value='';CHAT.log.push({role:'user',text});CHAT.acts=[];chatRender('');$('chat-send').disabled=true;
+When the user asks to see or do something, call the tools to do it in the twin, then say briefly what happened and what it shows. For facts about this building, use the tools instead of guessing. Answer in 1 to 4 short sentences of plain text with no markdown, because replies may be read aloud. Mention Ontario or CSA codes only as the twin's checks name them. When asked what material, product or alternative to use, call suggest_materials; the cards show the details, so name the best pick for the worst issue and why in one or two sentences. This is a planning tool, not an engineering assessment or code review.`;
+async function chatSend(text){text=String(text||'').trim();if(!text||CHAT.busy)return;CHAT.busy=true;$('chat-text').value='';CHAT.log.push({role:'user',text});CHAT.acts=[];CHAT.cards=[];chatRender('');$('chat-send').disabled=true;
  let reply='';try{const sample=await Promise.race([getCap('sample'),sleep(6000).then(()=>null)]);
   if(sample){const hist=CHAT.log.slice(-12).map(m=>({role:m.role,content:m.text}));while(hist.length&&hist[0].role!=='user')hist.shift();hist[0]={role:'user',content:SYSTEM()+'\n\nUser: '+hist[0].content};
    const res=await sample(hist,{tools:TOOLS,modelTier:'default',cache:false,onText:({text:t})=>chatRender(t&&!/^Thinking/.test(t)?t:'')});reply=(res&&res.text||'').trim()||'Done.'}
   else reply=localCommand(text)}
  catch(e){reply=e&&e.code==='not_granted'?'Claude access was not granted for this page, so only simple commands work.':e&&e.code==='rate_limited'?'Claude is busy right now. Try again in a minute.':localCommand(text)}
- CHAT.log.push({role:'assistant',text:reply,acts:CHAT.acts});CHAT.acts=null;CHAT.busy=false;$('chat-send').disabled=false;chatRender();say(reply)}
+ CHAT.log.push({role:'assistant',text:reply,acts:CHAT.acts,cards:CHAT.cards});CHAT.acts=null;CHAT.cards=null;CHAT.busy=false;$('chat-send').disabled=false;chatRender();say(reply)}
 // without Claude (for example on GitHub Pages) the assistant still understands plain commands
 function localCommand(q){const s=q.toLowerCase(),T=(n,a)=>TOOLS.find(t=>t.name===n).execute(a||{}),out=[],num=re=>{const m=s.match(re);return m?+m[1]:null};
  try{for(const k of ['day','dusk','night'])if(new RegExp('\\b'+k+'(time)?\\b').test(s)){T('set_display',{lighting:k});out.push(`Switched to ${k} lighting.`);break}
@@ -1855,9 +1871,12 @@ function localCommand(q){const s=q.toLowerCase(),T=(n,a)=>TOOLS.find(t=>t.name==
   if(/top view|from above|plan view/.test(s))T('set_view',{view:'top'});if(/street|front view/.test(s))T('set_view',{view:'front'});if(/cinematic|film/.test(s))T('set_display',{cinematic_camera:true});
   if(/pdf|report/.test(s)){T('make_pdf_report');out.push('Building the PDF report now.')}
   if(/all tests|run (the )?tests|whole home|overall|score/.test(s)){const r=T('run_all_tests');out.push(`Whole-home score ${r.whole_home} out of 100. `+(r.fails.length?`Failing: ${r.fails.slice(0,3).join('; ')}.`:'No failing checks.'))}
-  if(/fix|suggest|improve|what should|recommend/.test(s)){const g=T('get_suggestions',sc?{scenario:sc}:{});out.push(g.fixes.length?`Top fix for ${g.scenario.toLowerCase()}: ${g.fixes[0].fix.toLowerCase()}, +${g.fixes[0].adds_points} points.`:`Nothing left to fix in ${g.scenario.toLowerCase()}.`)}
+  const wantMat=/material|alternative|product|what (should i|to) use|best .*(for|to fix)|which .*(roof|membrane|pump|window|door)/.test(s);
+  if(sc==='snow'&&cm==null&&/heavy|blizzard|storm|deep/.test(s)){T('set_conditions',{snow_cm:90,snow_type:'settled'});out.push('Set 90 cm of settled snow.')}
+  if(wantMat){const r=T('suggest_materials',sc?{scenario:sc}:{}),w=r.issues[0];out.push(w?`${w.status==='pass'?'Nothing fails now. For':'Worst issue:'} ${w.issue.toLowerCase()}${w.status==='pass'?',':'.'} Best pick: ${w.materials.find(m=>m.best_pick).material}. ${w.materials.find(m=>m.best_pick).why}`:'No material options for this scenario.')}
+  else if(/fix|suggest|improve|what should|recommend/.test(s)){const g=T('get_suggestions',sc?{scenario:sc}:{});out.push(g.fixes.length?`Top fix for ${g.scenario.toLowerCase()}: ${g.fixes[0].fix.toLowerCase()}, +${g.fixes[0].adds_points} points.`:`Nothing left to fix in ${g.scenario.toLowerCase()}.`)}
   if(!out.length&&(sc||mm!=null||kmh!=null||cm!=null)){const st=scoresNow();out.push(`${TABNAME[S.tab]} scenario: score ${st.by_scenario[TABNAME[S.tab]]} out of 100.`)}}catch(e){out.push(String(e.message||e))}
- return out.length?out.join(' '):'Claude isn\'t available on this copy, so I understand simple commands: "fire in the kitchen", "night", "rain 100 mm", "show bedroom 2", "what should I fix", "run all tests", "PDF report".'}
+ return out.length?out.join(' '):'Claude isn\'t available on this copy, so I understand simple commands: "fire in the kitchen", "night", "rain 100 mm", "show bedroom 2", "what should I fix", "run all tests", "PDF report", "best materials for heavy snow".'}
 $('chat-form').addEventListener('submit',e=>{e.preventDefault();chatSend($('chat-text').value)});
 $('chat-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chatSend(b.textContent)});
 $('speak').onchange=e=>{CHAT.speak=e.target.checked;if(!CHAT.speak&&window.speechSynthesis)speechSynthesis.cancel()};
@@ -1952,6 +1971,76 @@ TOOLS.push({name:'plan_upgrades',description:'Open the upgrade planner and choos
  execute:(a={})=>{setPlanMode(true);if(a.preset)PLAN.sel=presetSel(a.preset);if(Array.isArray(a.upgrades))PLAN.sel=new Set(a.upgrades.filter(id=>UPG.some(u=>u.id===id)));if(a.financing)PLAN.fin=a.financing;if(a.term_years&&HELP_RATE[a.term_years])PLAN.term=a.term_years;
   applyPlanToTwin();renderPlanner();act('Upgrade plan: '+[...PLAN.sel].join(', '));const r=evalPlan(PLAN.sel);
   return {upgrades:r.lines.map(l=>({item:l.u.t,cost:Math.round(l.c),rebate:Math.round(l.r)})),total_cost:Math.round(r.cost),rebates:Math.round(r.reb),net_cost:Math.round(r.net),energy_saving_per_year:Math.round(r.save),financing:PLAN.fin,rate_pct:r.rate,term_years:PLAN.term,monthly_payment:Math.round(r.pay),simple_payback_years:isFinite(r.payback)?+r.payback.toFixed(1):null,co2_tonnes_saved_per_year:+r.co2.toFixed(1),safety_before:r.h0,safety_after:r.h1}}});
+
+/* ================= material alternatives for each issue ================= */
+// fit: how well it solves this issue (1-5). cost: relative installed cost. life: typical service life in years.
+const MATS=[
+ {tab:'snow',m:/roof snow load/i,issue:'Roof snow load',opts:[
+  {n:'LVL or steel beam reinforcement',best:1,fit:5,cost:'$$$',life:'50+',why:'Raises what the roof can carry. The only fix that adds real capacity.',note:'Needs a structural engineer and a permit.'},
+  {n:'Swap gravel ballast for a fully adhered EPDM or TPO membrane',fit:4,cost:'$$',life:'25–30',why:'Gravel ballast weighs roughly 50–100 kg/m²; removing it frees that weight for snow.',note:'Flat roofs. Pair with a cool white TPO for summer heat.'},
+  {n:'Standing-seam metal roofing with snow guards',fit:3,cost:'$$$',life:'40–60',why:'Slick panels shed snow before it builds up. Guards stop it sliding onto paths.',note:'Sloped roofs only.'},
+  {n:'Self-regulating heat cable at drains and scuppers',fit:2,cost:'$',life:'10–15',why:'Keeps meltwater moving, so slush does not freeze and add weight.',note:'Does not reduce the snow itself.'}]},
+ {tab:'snow',m:/furnace vent/i,issue:'Furnace vent buried by snow',opts:[
+  {n:'Manufacturer-approved snorkel (periscope) vent kit',best:1,fit:5,cost:'$',life:'20+',why:'Lifts intake and exhaust above the snow line in a day of work.',note:'Must match the furnace maker\'s kit, in ULC S636 certified pipe.'},
+  {n:'Re-route the vent through the roof',fit:4,cost:'$$',life:'20+',why:'A vertical termination cannot be buried by drifts.',note:'Needs a clear path through the house.'},
+  {n:'Cold-climate heat pump (no vent at all)',fit:5,cost:'$$$$',life:'15–20',why:'Removes combustion venting and the CO risk together.',note:'Up to $7,500 back from Home Renovation Savings.'}]},
+ {tab:'snow',m:/heat pump above snow/i,issue:'Heat pump outdoor unit in the snow',opts:[
+  {n:'Galvanized or powder-coated steel wall bracket',best:1,fit:5,cost:'$',life:'20+',why:'Holds the unit clear of drifts and of ice from the defrost drain.',note:'Mount on a structural wall, away from roof drip lines.'},
+  {n:'Recycled-composite ground stand, 45–60 cm',fit:4,cost:'$',life:'25+',why:'Will not rot or rust. Simple to level on a pad.',note:'Check height against your local snow depth.'},
+  {n:'Snow hood or roof over the unit',fit:3,cost:'$',life:'15+',why:'Stops snow and icicles falling on the fan.',note:'Leave the maker\'s airflow clearances.'}]},
+ {tab:'wind',m:/wind pressure|roof uplift/i,issue:'Wind pressure and roof uplift',opts:[
+  {n:'Galvanized steel hurricane ties and straps',best:1,fit:5,cost:'$',life:'50+',why:'Ties roof framing to the walls so uplift cannot peel the roof off.',note:'Use thick-coat (ZMAX-type) galvanizing for exterior exposure.'},
+  {n:'Fully adhered membrane with perimeter securement',fit:4,cost:'$$',life:'25–30',why:'Glued membranes resist uplift better than ballasted or loose-laid ones.',note:'Flat roofs.'},
+  {n:'Class H wind-rated architectural shingles',fit:4,cost:'$$',life:'25–30',why:'Rated for very high winds when installed with the six-nail pattern.',note:'Sloped roofs.'},
+  {n:'Laminated impact-resistant glazing',fit:3,cost:'$$$',life:'25+',why:'Glass stays in the frame if debris hits it, so wind cannot pressurize the house.',note:'Most useful on the windward side.'}]},
+ {tab:'rain',m:/basement stays dry/i,issue:'Basement water',opts:[
+  {n:'Exterior rubberized membrane with dimple drainage board',best:1,fit:5,cost:'$$$',life:'30+',why:'Stops water at the wall and drains it to the weeping tile.',note:'Needs excavation outside the foundation.'},
+  {n:'Weeping tile in clear stone wrapped in filter fabric',fit:4,cost:'$$',life:'30+',why:'Fabric keeps silt out, so the drain does not clog.',note:'Goes with the exterior membrane.'},
+  {n:'Crystalline waterproofing applied inside',fit:3,cost:'$',life:'20+',why:'Seals the concrete\'s pores from inside, with no digging.',note:'For damp walls, not for flooding.'}]},
+ {tab:'rain',m:/backwater valve/i,issue:'Sewer backup',opts:[
+  {n:'Normally-open ABS backwater valve',best:1,fit:5,cost:'$$',life:'25+',why:'Closes only when sewage flows back, so the house still drains normally.',note:'Toronto pays 80%, up to $1,600. A licensed plumber and a permit are needed.'}]},
+ {tab:'rain',m:/sump pump/i,issue:'Sump pump',opts:[
+  {n:'Cast-iron submersible pump with battery backup',best:1,fit:5,cost:'$$',life:'10–15',why:'Cast iron sheds motor heat better than plastic and lasts longer.',note:'Toronto pays 80%, up to $2,250, plus $300 for the backup.'},
+  {n:'Water-powered backup pump',fit:4,cost:'$$',life:'15+',why:'Runs on city water pressure, so it works in a long outage.',note:'Needs a backflow preventer.'}]},
+ {tab:'rain',m:/downspouts/i,issue:'Roof water at the foundation',opts:[
+  {n:'Aluminum extensions to 2 m with splash pads',best:1,fit:5,cost:'$',life:'20+',why:'Moves roof water away from the foundation.',note:'Must drain onto your own lot, not a neighbour\'s or the sidewalk.'},
+  {n:'Rain barrel or rain garden',fit:3,cost:'$',life:'10+',why:'Holds the first flush and lets it soak in slowly.',note:'Needs an overflow route.'}]},
+ {tab:'rain',m:/flat roof drainage/i,issue:'Ponding on the flat roof',opts:[
+  {n:'Tapered polyiso insulation to the drains',best:1,fit:5,cost:'$$',life:'30+',why:'Builds a slope into the roof so water cannot pond.',note:'Also adds insulation.'},
+  {n:'Heat-welded PVC or TPO membrane',fit:4,cost:'$$',life:'25–30',why:'Welded seams do not open under standing water.',note:''},
+  {n:'Overflow scuppers',fit:3,cost:'$',life:'30+',why:'A second way off the roof if a drain blocks.',note:''}]},
+ {tab:'rain',m:/electrical panel/i,issue:'Panel exposed to flooding',opts:[
+  {n:'Relocate the panel to the main floor',best:1,fit:5,cost:'$$$',life:'40+',why:'Keeps power safe to shut off during a flood.',note:'Licensed electrician and ESA permit.'}]},
+ {tab:'sun',m:/glazing|rooms under/i,issue:'Overheating',opts:[
+  {n:'Exterior motorized blinds or fixed louvres',best:1,fit:5,cost:'$$$',life:'20+',why:'Stops sun before it reaches the glass: far more effective than inside blinds.',note:'West and south windows first.'},
+  {n:'Triple-pane low-e glass with low solar gain',fit:4,cost:'$$$',life:'25–30',why:'Cuts summer heat and winter heat loss.',note:'$100 per opening back from Home Renovation Savings.'},
+  {n:'Cool white roof membrane',fit:3,cost:'$$',life:'20–30',why:'Reflects most sunlight, so the top floor runs cooler.',note:'Flat roofs.'},
+  {n:'Spectrally selective window film',fit:2,cost:'$',life:'10–15',why:'Low-cost way to cut gain on existing glass.',note:'Check the glass maker\'s warranty first.'}]},
+ {tab:'fire',m:/escape|flashover|smoke detected/i,issue:'Fire spread and escape time',opts:[
+  {n:'Solid-core doors with self-closers',best:1,fit:5,cost:'$',life:'30+',why:'A closed solid door holds smoke back for minutes.',note:'Bedrooms and the door from the garage.'},
+  {n:'Type X 5/8" fire-rated drywall',fit:4,cost:'$',life:'50+',why:'Slows fire through walls and ceilings.',note:'Garage walls and ceiling, furnace room.'},
+  {n:'Stone wool (mineral wool) insulation',fit:4,cost:'$$',life:'50+',why:'Non-combustible and resists over 1,000 °C.',note:'Use when walls are open.'},
+  {n:'CPVC residential sprinkler piping',fit:5,cost:'$$$$',life:'50+',why:'Controls a fire in the room where it starts.',note:'Designed to NFPA 13D.'}]},
+ {tab:'fire',m:/alarm/i,issue:'Alarm coverage',opts:[
+  {n:'Interconnected photoelectric smoke alarms',best:1,fit:5,cost:'$',life:'10',why:'Faster on smouldering fires; one sounds, they all sound.',note:'Wireless interconnect avoids opening walls.'},
+  {n:'Combination smoke and CO alarms',fit:4,cost:'$',life:'7–10',why:'One device per storey covers both hazards.',note:''}]},
+ {tab:'util',m:/gas|combustion/i,issue:'Gas appliances',opts:[
+  {n:'Cold-climate heat pump and heat pump water heater',best:1,fit:5,cost:'$$$$',life:'15–20',why:'Removes flames and CO from the house.',note:'Rebates up to $8,000 combined.'},
+  {n:'Induction cooktop',fit:4,cost:'$$',life:'15',why:'No open flame or indoor combustion gases.',note:''},
+  {n:'Concrete plinth under remaining appliances',fit:3,cost:'$',life:'50+',why:'Lifts burners above likely flood water.',note:''}]}];
+function suggestMaterials(scenario,issue){const k=SCN[scenario]||S.tab;if(k!==S.tab){setTab(k);act('Scenario: '+TABNAME[k])}FIRE=null;fireSim();
+ const fs=findings().filter(f=>f.tab===k),q=(issue||'').toLowerCase();
+ let rows=MATS.filter(x=>x.tab===k).map(x=>{const f=fs.filter(f=>x.m.test(f.t)),s=f.some(f=>f.s==='bad')?'bad':f.some(f=>f.s==='warn')?'warn':'ok';return {...x,s,detail:f.find(f=>f.s!=='ok')?.p||''}});
+ if(q)rows=rows.filter(r=>r.issue.toLowerCase().includes(q)||q.split(/\W+/).some(w=>w.length>3&&r.issue.toLowerCase().includes(w)))||rows;
+ const open=rows.filter(r=>r.s!=='ok');const show=(open.length?open:rows).sort((a,b)=>(a.s==='bad'?0:a.s==='warn'?1:2)-(b.s==='bad'?0:b.s==='warn'?1:2));
+ CHAT.cards=(CHAT.cards||[]).concat(show.map(r=>({issue:r.issue,s:r.s,detail:r.detail,opts:r.opts})));
+ return {scenario:TABNAME[k],note:open.length?'Issues the twin found now, worst first.':'No open issues in this scenario; these are preventive options.',
+  issues:show.map(r=>({issue:r.issue,status:r.s==='bad'?'fail':r.s==='warn'?'check':'pass',finding:r.detail,materials:r.opts.map(o=>({material:o.n,best_pick:!!o.best,fit_out_of_5:o.fit,relative_cost:o.cost,service_life_years:o.life,why:o.why,note:o.note||undefined}))}))}}
+TOOLS.push({name:'suggest_materials',description:'Alternative materials and products for each issue the twin finds in a scenario (for example roof snow load, furnace vent, basement water, overheating, fire spread), with the best pick, how well each fits (1-5), relative cost, service life and why. Also shows them as cards in the chat. Use it when the user asks what material, product or alternative to use.',
+ inputSchema:{type:'object',properties:{scenario:{type:'string',enum:['rain','wind','snow','sun','fire','utilities']},issue:{type:'string',description:'Optional words naming one issue, such as "vent" or "roof"'}}},execute:({scenario,issue}={})=>suggestMaterials(scenario,issue)});
+function matCards(cs){return (cs||[]).map(c=>`<div class="mat"><div class="mat-h"><i class="st ${c.s}"></i><b>${esc(c.issue)}</b><span>${c.s==='bad'?'Fails':c.s==='warn'?'Check':'Passes'}</span></div>${c.detail?`<p class="mat-d">${esc(c.detail)}</p>`:''}
+ ${c.opts.map(o=>`<div class="mo ${o.best?'best':''}"><div class="mo-t"><b>${esc(o.n)}</b>${o.best?'<em>Best pick</em>':''}</div><p>${esc(o.why)}</p>
+  <div class="mo-m"><span class="fit" aria-label="Fit ${o.fit} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.fit?'on':''}"></i>`).join('')}</span><span>${o.cost}</span><span>${o.life} yrs</span></div>${o.note?`<small>${esc(o.note)}</small>`:''}</div>`).join('')}</div>`).join('')}
 
 resize();renderInputs();loadProject(SAMPLE);requestAnimationFrame(frame);if(renderer){if(S.glb)loadGLB();loadHDR('day');loadHDR('dusk');loadHDR('night')}
 }
