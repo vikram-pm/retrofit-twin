@@ -1,10 +1,10 @@
-# Retrofit Twin · Home Safety Digital Twin
+# Retrofit Twin · Home Safety Digital Twin for New Builds and Retrofits
 
 > **Concept portfolio · personal project by Vikram Seenivasan.** I plan to take Retrofit Twin to market and I'm looking for a co-founder to help ship it. [Get in touch](mailto:vikramkumar.seenivasan@gmail.com?subject=Retrofit%20Twin%20co-founder).
 
 **Live:** https://vikram-pm.github.io/retrofit-twin/ · **Demo video (56 s):** [media/retrofit-twin-demo.mp4](media/retrofit-twin-demo.mp4)
 
-A browser-based digital twin of a Toronto home. It stress-tests the house against rain, wind, snow, summer sun and a fire in any room, maps its electrical, water and gas lines against Canadian codes, and ranks the fixes that make it safer. Every suggestion is tested in the twin before it is shown.
+A browser-based digital twin of a home, for new builds at the design stage and existing homes before a retrofit. It stress-tests the house against rain, wind, snow, summer sun and a fire in any room, maps its electrical, water and gas lines against Canadian codes, and ranks the fixes that make it safer. Every suggestion is tested in the twin before it is shown.
 
 ![The twin: full-screen 3D with floating scenario, results and AI assistant panels](media/twin-layout.jpg)
 
@@ -41,7 +41,7 @@ A browser-based digital twin of a Toronto home. It stress-tests the house agains
 
 | | |
 |---|---|
-| **User** | Toronto homeowners planning upgrades, and the lenders who finance green retrofits |
+| **User** | Homeowners and builders planning a new home or an upgrade, and the lenders who finance green retrofits |
 | **Problem** | Safety risks such as basement floods, blocked vents and slow fire escape stay invisible until they fail. Upgrade advice is generic and hard to compare. |
 | **Bet** | A twin of *your* house, built from *your* plans, that shows each risk and proves which fix helps most before anyone spends money |
 | **North-star metric** | Safety points gained per dollar of upgrade |
@@ -66,7 +66,7 @@ three.js (WebGL, post-processing), Blender and OpenUSD for the house, glTF-Trans
 
 ## About me
 
-I'm Vikram Seenivasan, a product manager and product designer in Toronto. I take products from idea to launch: discovery, UX, AI prototypes and testing. Retrofit Twin is my own personal project. This version is a working concept on a sample house; the plan is to take it to market for homeowners, contractors and green-finance lenders.
+I'm Vikram Seenivasan, a product manager and product designer in Toronto. I take products from idea to launch: discovery, UX, AI prototypes and testing. Retrofit Twin is my own personal project. This version is a working concept on a sample house; the plan is to take it to market for homeowners, home builders, contractors and green-finance lenders.
 
 **Looking for a co-founder.** If you'd like to build and ship Retrofit Twin with me, email [vikramkumar.seenivasan@gmail.com](mailto:vikramkumar.seenivasan@gmail.com) or see my [portfolio](https://vikram-pm.github.io/).
 
