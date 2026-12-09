@@ -1,5 +1,7 @@
 # Retrofit Twin · Home Safety Digital Twin
 
+> **Concept portfolio · personal project by Vikram Seenivasan.** I plan to take Retrofit Twin to market and I'm looking for a co-founder to help ship it. [Get in touch](mailto:vikramkumar.seenivasan@gmail.com?subject=Retrofit%20Twin%20co-founder).
+
 **Live:** https://vikram-pm.github.io/retrofit-twin/ · **Demo video (56 s):** [media/retrofit-twin-demo.mp4](media/retrofit-twin-demo.mp4)
 
 A browser-based digital twin of a Toronto home. It stress-tests the house against rain, wind, snow, summer sun and a fire in any room, maps its electrical, water and gas lines against Canadian codes, and ranks the fixes that make it safer. Every suggestion is tested in the twin before it is shown.
@@ -62,5 +64,12 @@ Simplified for planning and education. This is not an engineering or code review
 
 three.js (WebGL, post-processing), Blender and OpenUSD for the house, glTF-Transform for the web model, jsPDF and pdf.js, and Claude for reading floor plans.
 
----
-A product-manager portfolio project by Vikram Seenivasan.
+## About me
+
+I'm Vikram Seenivasan, a product manager and product designer in Toronto. I take products from idea to launch: discovery, UX, AI prototypes and testing. Retrofit Twin is my own personal project. This version is a working concept on a sample house; the plan is to take it to market for homeowners, contractors and green-finance lenders.
+
+**Looking for a co-founder.** If you'd like to build and ship Retrofit Twin with me, email [vikramkumar.seenivasan@gmail.com](mailto:vikramkumar.seenivasan@gmail.com) or see my [portfolio](https://vikram-pm.github.io/).
+
+## Copyright
+
+© 2026 Vikram Seenivasan. All rights reserved. First published 8 December 2026. No licence is granted to copy, reuse or redistribute this work; see [LICENSE](LICENSE).
